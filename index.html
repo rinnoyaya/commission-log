@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
     --paper:#f6f1e8; --card:#fffdf8; --ink:#2b2622; --muted:#6d6359; --line:#e4dacb;
@@ -89,27 +89,32 @@
     .toolbar input[type=search]{grid-area:q}.toolbar .seg{grid-area:s}.tb-filters{grid-area:f}.tb-tools{grid-area:t}
   }
   @media (min-width:641px) and (max-width:820px){ .toolbar{grid-template-areas:"q q t" "s s s" "f f f"} .toolbar .seg{justify-self:start} }
+  /* 年度回顧的數字字型：Unbounded，Copyright 2022 The Unbounded Project Authors，SIL Open Font License 1.1（只放數字） */
+  @font-face{font-family:"RvNum";font-weight:900;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAbcABAAAAAADEQAAAaDAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbIBwwBmA/U1RBVCoAYhEICo0sijgBNgIkA1ALKgAEIAWECAcgDAcbkAkIjsN0Gy8zWTJ5k6MI6sd+e++hFk0joakliHhj6BoaIVKCSRILmUgk4dP//0/b+vuYsWbGKnRxLGS12cVIMHNAG4my68BWNutGBbE/OrkaW3WJhAbZSyRSOqWcIGLTXZJZJVlkOoR0HfE3mU5I/97ShxTfdDlm3uawwkyeO0IAVQAkLIjr3EsOehyoEIgDjeWXMuAIBxRsAGSCaLGw3/PaHO3rAM62bKALODEcq4vSj3ke2IF0yKoDMIuLxArwox6IfLjSwnA5wAOEYfInNhIUfSGOlJ8GWd8va4dBEEcIaILKZqwdjXYA4dNRECCqsHkASEBuTFjksbhyoIojFly4OCnKMRdJdosSb9yg8Np21nYCEIoLEq7nyWMod+PMFYJiwJVusRnQD7SBVASQXh9GhaZ4fnVCuAVzENMtEbsKRzfKIYhPYlzazSHA0TnYzc0Tx6MIgnJjfwbvx0icUrMIO2epO1BFlB0lW2KxIIPVSi41m0FvMkmWWpHBQiwxgd7cjhN2DFI0Wv1SmTBncAtF9s2TyHDiEbHkwTG/JMas81rvHVBJLLFYJM7bzeSyoSP3CAIZ4DEO3dkUOMwigUAEhTT1iJG6ArV4OemxrHoBLrnZ9Hi18J0LXkR77RcTW5aZE32Mvl5rDcs3WK1Nx1MuNnCvPPkc2U4hV9CGZ4Ke2TfbmBJUucyCDLWXk85zz176ldVgWWLSmxtz3eWEJMGLZtku4GGONe5k6JXCQ6kuWsGYTSbpidRL50eD7rA3I21avOTZLWS4/dz03ac3QX/jibh2g88RxzKTkBknR4hGZ6AOwCg4jZULYHj4bJkPcoGIe6lbe7enICDHK619XICaYaPvQdMOR7gbGtZ57QP95vD1ZC0iEMkARhM0nwfX4RpcGfbqqITdQmqJY7y7f3+fE2Myw25l4PXJ+dzFkeXoAm/c596RdZwaGioRds81sQ3PxS2tdfUtUolYKk3+wdJW+OK77//3fBN+l50GAW/2jZ3zzuf3de4W1veVpuWoljZ3xmxpf4CfyjmWF1YUd8/Xfzc/jP/Nf1HA+8cKm0bOFM3p3C2olwr56TU5vqZPTp8pcCurEOU1tp3MmBozipSjrGpgJiJKMvPoII+CJYKJgxP5zuwZT5JFQm41/Pxp7LjYof9f/+65dRfzz/3+wW8w+qm+eNVr2P6ZrFS6LL28o6iqbvxw/mj/0ezWPizPVpdHp/AUd9h+d5URdKnynY/gkU2zI7NV5yj66v77giwmpqTY9X0RW8gWty7MLOwqKJUMH8ydXHVZ2Xjq06bTl1WuuI45mM6dtdvLb1dceMJHMdC9Ff7owedP6oPhke3ukwFtozjqWfJ0cEOsrsfcv4Mye3SNse7TydckUY1avxLPykpOauWMHQlqmJzyoHgh5egRUBS4KrlggIejkII97podmdI2J+FX97+fLayJaUp1+f5vIVvSujCzoAvylSwNH8qdWHVZ2XQKevUun76kctnbLru8/U7Gh/F/DoS9JPeTTG5Exif8hNcZEdzM1xB8VLxdrvgpI5ybbv1soaEV2wo04DHqZHSfG2YE/h37HhvoLCy0rqgOkvXgJf+ExZXoHITsv1Oacqubx2qCZ3+RN12g+aiWlg2j8n9FmHidc3ZafqamuqGrOpC25J5Pra7M/ibABQncLgpo+m02+SoMWN4punbtXMaEqIGayeQ8dV5ungp5NcxEMmqQGWFJzXLelZkzj/MoamY+lpDw2v+yb/cbN39nBIAA4mKw5L3NCVLX9N8cMexLAN6zVswD4KPq+DtAFVR2sZgQQAlWtAF+ilQoHgcKJRoBCAk15Q5Il2L+OoXgnc9AWOKBe5ZBYG4BnzwX/HM6sHMXcLM7uOUNWN4FYVEIAVGcHPMZUKGHWbkEIlIHcIrzwHsjQZMsdqMDkHXl+mBQkROAYwCTCOE4IWJx8USE4Xu7G5eK7EiCEtrjhBwQPprK9DYpIGIZ5OjWY1QfHQ2tATS+eHx8NIaWCk2si1y3QV2UVJRolfp0a6OiMIAmMmiAVrc+/Wg8WgMG9OiXKk4cDZ0wPEguNtrfrdOJUdddhjuoqAddl3TBfnEGbT145nGWZ+sgo9CumorGoLm8T4JYSeJROk05kfJGy8jGgIReYb5Oty70gBJQ0wPrOoTLGsWLlSIWX7LYJbOHCETRpGG+FEl8GqXmraFW/QHVTgeGKCpsA77MW2SbfwpfDg==) format("woff2")}
   /* 年度回顧 */
-  .rv-banner{display:flex;align-items:center;gap:4px;background:#b84a30;color:#fff;border-radius:var(--radius);margin:0 0 14px;padding-right:6px}
+  .rv-banner{display:flex;align-items:center;gap:4px;background:#15101a;color:#fff;border-radius:var(--radius);margin:0 0 14px;padding-right:6px;position:relative;overflow:hidden;isolation:isolate}
+  .rv-banner::before{content:"";position:absolute;inset:-60% -10%;z-index:-1;background:radial-gradient(40% 60% at 15% 60%,#d2502f,transparent 70%),radial-gradient(35% 60% at 60% 30%,#7a3ab8,transparent 70%),radial-gradient(35% 60% at 95% 70%,#c98a1e,transparent 70%);opacity:.75;animation:rvglow 9s ease-in-out infinite alternate}
+  @keyframes rvglow{to{transform:translateX(7%) scale(1.15)}}
+  @media (prefers-reduced-motion:reduce){.rv-banner::before{animation:none}}
   .rv-banner[hidden]{display:none}
   .rv-banner #rvBannerGo{flex:1;min-width:0;text-align:left;border:0;background:none;color:inherit;cursor:pointer;padding:12px 4px 12px 14px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
   .rv-banner b{font-family:"Noto Serif TC",serif;font-weight:900;font-size:18px}.rv-banner span{font-size:14px}
   .rv-banner .xbtn{margin:0;color:#fff}.rv-banner .xbtn:hover{background:rgba(255,255,255,.18)}
   .rv-open{width:100%;justify-content:center;margin-top:14px;padding:12px}
-  .rv{position:fixed;inset:0;z-index:50;background:#171310;color:#f6f1e8;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .rv{position:fixed;inset:0;z-index:50;background:#08060a;color:#f6f1e8;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .rv.show{display:flex}
   .rv-top,.rv-bot{display:flex;align-items:center;gap:10px;padding:10px 14px;width:min(720px,100%);margin:0 auto}
   .rv-top select{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700}
   .rv-top select option{color:#2b2622;background:#fff}
   .rv-count{flex:1;text-align:center;font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
-  .rv .xbtn{color:#fff;margin:0}.rv .xbtn:hover{background:rgba(255,255,255,.16)}
-  .rv-track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;outline-offset:-3px}
-  .rv-track::-webkit-scrollbar{display:none}
-  .rv-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:0 14px;min-width:0;min-height:0}
-  .rv-slide img{max-width:100%;max-height:100%;border-radius:14px;display:block;min-height:0}
-  .rv-slide .ph{color:#f6f1e8;opacity:.8}
-  .rv-dots{flex:1;display:flex;gap:6px;justify-content:center}
-  .rv-dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.3}.rv-dots i.on{opacity:1}
+  .rv .xbtn{color:#fff;margin:0;display:grid;place-items:center;padding:0}.rv .xbtn[hidden]{display:none}.rv .xbtn:hover{background:rgba(255,255,255,.16)}
+  .rv-segs{display:flex;gap:4px;padding:10px 14px 0;width:min(720px,100%);margin:0 auto}
+  .rv-segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.26);overflow:hidden}
+  .rv-segs i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(var(--p,0))}
+  .rv-stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:0 14px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .rv-stage canvas{display:block;border-radius:16px;cursor:pointer;background:#0d0a10}
+  .rv-load{position:absolute;inset:0;display:grid;place-items:center;color:#f6f1e8;pointer-events:none}.rv-load[hidden]{display:none}
+  .rv-tip{flex:1;text-align:center;font-size:13px;opacity:.7}
   .rv-nav{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1;cursor:pointer}
   .rv-nav:disabled{opacity:.3;cursor:default}
   #stSort{margin:0 0 8px}
@@ -404,9 +409,10 @@
 
 <!-- 年度回顧 -->
 <div class="rv" id="rvOverlay" role="dialog" aria-modal="true" aria-label="年度回顧">
-  <div class="rv-top"><select id="rvYear" aria-label="選擇年份"></select><span class="rv-count" id="rvCount"></span><button type="button" class="xbtn" id="rvClose" aria-label="關閉">✕</button></div>
-  <div class="rv-track" id="rvTrack" tabindex="0"></div>
-  <div class="rv-bot"><button type="button" class="rv-nav" id="rvPrev" aria-label="上一張">‹</button><div class="rv-dots" id="rvDots" aria-hidden="true"></div><button type="button" class="rv-nav" id="rvNext" aria-label="下一張">›</button><button type="button" class="btn primary" id="rvShare" disabled>↗ 分享</button></div>
+  <div class="rv-segs" id="rvSegs" aria-hidden="true"></div>
+  <div class="rv-top"><select id="rvYear" aria-label="選擇年份"></select><span class="rv-count" id="rvCount" aria-live="polite"></span><button type="button" class="xbtn" id="rvPause" aria-label="暫停"></button><button type="button" class="xbtn" id="rvClose" aria-label="關閉">✕</button></div>
+  <div class="rv-stage" id="rvStage"><canvas id="rvCanvas" role="img" width="1080" height="1350"></canvas><div class="rv-load" id="rvLoad">製作中…</div></div>
+  <div class="rv-bot"><button type="button" class="rv-nav" id="rvPrev" aria-label="上一張">‹</button><span class="rv-tip" id="rvTip"></span><button type="button" class="rv-nav" id="rvNext" aria-label="下一張">›</button><button type="button" class="btn primary" id="rvShare" disabled>↗ 分享</button></div>
 </div>
 <div class="overlay sheet" id="rvShareOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-label="分享年度回顧">
@@ -1096,6 +1102,7 @@
 
   function openForm(rec, draft = null, preset = null){
     const v = (id, val) => { $("#" + id).value = val; };
+    if (form) closeForm(true);
     form = {editing: rec || null, images: (rec?.images || []).map(id => ({id, gif: (rec.gifs || []).includes(id)})), uploaded: [], pending: 0, errs: [], saving: false, base: ""};
     $("#formTitle").textContent = rec ? "編輯委託" : "新增委託";
     const cur = rec?.currency || preset?.currency || lastCurrency();
@@ -2613,9 +2620,8 @@ p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:14px}.g{d
   });
 
   // ---------- 年度回顧 ----------
-  // 每一張都是 1080×1350 的圖（IG 輪播 4:5），看到的和分享出去的是同一種畫面
-  const RW = 1080, RH = 1350, RM = 84, RB = RW - RM * 2;
-  const RC = {paper: "#f6f1e8", card: "#fffdf8", ink: "#2b2622", muted: "#6d6359", line: "#e4dacb", accent: "#b84a30", soft: "#e6bfb1", cream: "#f6f1e8"};
+  // 每一張都是 1080×1350（IG 輪播 4:5）。看的時候會動；分享時存成動畫停下來的那一刻
+  const RW = 1080, RH = 1350, RM = 76, RB = RW - RM * 2;
   const reviewYears = () => [...new Set(records.map(r => String(r.date).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
 
   function yearData(y){
@@ -2636,201 +2642,353 @@ p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:14px}.g{d
   }
 
   // ---- 畫圖用的小工具 ----
-  function tx1(ctx, t, x, y, size, {w = 400, serif = false, color = RC.ink, align = "left", max = 0} = {}){
-    const f = (z) => `${serif ? 900 : w} ${z}px ${serif ? SERIF : SANS}`;
-    ctx.font = f(size);
-    if (max) while (size > 18 && ctx.measureText(t).width > max){ size -= 2; ctx.font = f(size); }     // 太長就縮小，不會超出畫面
-    ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "alphabetic"; ctx.fillText(t, x, y);
-    const width = ctx.measureText(t).width; ctx.textAlign = "left"; return width;
+  const NUM = '"RvNum", "Noto Sans TC", system-ui, sans-serif', TAU = Math.PI * 2;
+  const clamp1 = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+  const eOut = (x) => 1 - Math.pow(1 - x, 3), eExpo = (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), eBack = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2), eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const pt = (t, at, dur, f = eOut) => f(clamp1((t - at) / dur));       // 從 at 秒開始、花 dur 秒的動畫進度
+  const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // 固定的亂數：每次畫都一樣
+  const mix = (a, b, k) => a + (b - a) * k;
+  const fnt = (z, kind, w) => kind === "num" ? `900 ${z}px ${NUM}` : `${w || 700} ${z}px ${SANS}`;
+  // 一行字：太長會自動縮小；回傳寬度
+  function T(ctx, t, x, y, size, {num = false, w = 700, color = "#fff", align = "left", max = 0, a = 1} = {}){
+    t = String(t); ctx.font = fnt(size, num ? "num" : "", w);
+    if (max){ const tw = ctx.measureText(t).width; if (tw > max){ size = Math.max(16, Math.floor(size * max / tw)); ctx.font = fnt(size, num ? "num" : "", w); } }
+    const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "alphabetic"; ctx.fillText(t, x, y);
+    const width = ctx.measureText(t).width; ctx.textAlign = "left"; ctx.globalAlpha = ga; return width;
   }
-  const oneLine = (ctx, t, max, size, w = 400) => { ctx.font = `${w} ${size}px ${SANS}`; return wrap(ctx, String(t).replace(/\s+/g, " "), max, 1)[0]; };
-  // 把插圖裁進格子：直幅圖偏上取景，比較不會切到臉
-  async function rvImg(ctx, id, r, x, y, w, h, o, {big = false, contain = false, radius = 18, more = 0} = {}){
-    let im = null, url = null;
-    try {
-      if (big) im = await loadForExport(id, 1100);
-      else { url = (await getThumb(id)).url; im = new Image(); im.src = url; await im.decode(); }
-    } catch(_){ im = null; }
-    const iw = im ? im.naturalWidth || im.width : 0, ih = im ? im.naturalHeight || im.height : 0;
-    if (contain && iw){ const s = Math.min(w / iw, h / ih); x += (w - iw * s) / 2; y += (h - ih * s) / 2; w = iw * s; h = ih * s; }
-    ctx.save(); rr(ctx, x, y, w, h, Math.min(radius, w / 2, h / 2)); ctx.clip(); ctx.fillStyle = RC.soft; ctx.fillRect(x, y, w, h);
-    if (iw){ const s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s; ctx.drawImage(im, (iw - sw) / 2, (ih - sh) * 0.25, sw, sh, x, y, w, h); }
-    ctx.restore();
-    if (o.wm && iw) drawWatermark(ctx, x, y, w, h, wmTextFor(r), wmSettings.opacity, radius);
-    if (more){ ctx.save(); rr(ctx, x, y, w, h, radius); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fill(); ctx.restore(); tx1(ctx, `+${more}`, x + w / 2, y + h / 2 + 14, 40, {w: 700, color: "#fff", align: "center"}); }
-    if (im){ if (big) im.width = im.height = 0; else im.src = ""; }
-    return {x, y, w, h};
-  }
-  const rvFoot = (ctx, d, color) => { tx1(ctx, "委託紀錄簿 by 懧雃", RM, RH - 60, 24, {color}); tx1(ctx, `${d.y} 年度回顧`, RW - RM, RH - 60, 24, {color, align: "right"}); };
-  const rvHead = (ctx, small, big, color = RC.ink, sub = RC.muted) => { tx1(ctx, small, RM, 142, 32, {color: sub, max: RB}); tx1(ctx, big, RM, 226, 66, {serif: true, color, max: RB}); };
-  const namesOf = (ms) => ms.length > 3 ? `${ms.length} 個月` : ms.map(o => `${o.m} 月`).join("、");
+  const oneLine = (ctx, t, max, size, w = 700) => { ctx.font = fnt(size, "", w); return wrap(ctx, String(t).replace(/\s+/g, " "), max, 1)[0]; };
+  // 由下往上浮出來
+  function rise(ctx, t, at, fn, dy = 44, dur = .7){ const p = pt(t, at, dur); if (p <= 0) return; ctx.save(); ctx.globalAlpha *= p; ctx.translate(0, (1 - p) * dy); fn(); ctx.restore(); }
+  const grad = (ctx, A, x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, A.c1); g.addColorStop(1, A.c2); return g; };
+  function newCv(w, h){ const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
+  function rgb2hsl(r, g, b){ r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
+    const s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn), h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; }
+  function hsl2rgb(h, s, l){ const f = (n) => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; }
+  // 從插圖做出「氛圍」：糊化壓暗的背景，加上兩個取自插圖的亮色
+  function moodOf(srcs){
+    const W = 72, H = 90, c = newCv(W, H), x = c.getContext("2d", {willReadFrequently: true}); x.fillStyle = "#3a2a44"; x.fillRect(0, 0, W, H);
+    srcs = srcs.filter(Boolean).slice(0, 4);
+    srcs.forEach((im, i) => { const n = srcs.length, w = n > 1 ? W / 2 : W, h = n > 2 ? H / 2 : H, s = Math.max(w / im.width, h / im.height), px = n > 1 ? (i % 2) * w : 0, py = n > 2 ? Math.floor(i / 2) * h : 0; x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); x.drawImage(im, px + (w - im.width * s) / 2, py + (h - im.height * s) / 2, im.width * s, im.height * s); x.restore(); });
+    const id = x.getImageData(0, 0, W, H), d = id.data, bins = new Float32Array(24);
+    for (let i = 0; i < d.length; i += 4){ const [h, s, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]); bins[Math.floor(h * 24) % 24] += s * s * (1 - Math.abs(2 * l - 1)); }
+    const sm = Array.from(bins, (v, i) => v + .6 * (bins[(i + 1) % 24] + bins[(i + 23) % 24])), tot = sm.reduce((a, b) => a + b, 0);
+    let c1 = "#ffb08a", c2 = "#ffd97a";
+    if (srcs.length && tot > W * H * .02){
+      const b1 = sm.indexOf(Math.max(...sm)); let b2 = -1; sm.forEach((v, i) => { const g = Math.min(Math.abs(i - b1), 24 - Math.abs(i - b1)); if (g >= 4 && (b2 < 0 || v > sm[b2])) b2 = i; });
+      if (sm[b2] < sm[b1] * .08) b2 = (b1 + 4) % 24;
+      const col = (b) => { const h = b * 15 + 7; return `hsl(${h},96%,${h > 205 && h < 300 ? 79 : h > 40 && h < 190 ? 64 : 73}%)`; }; c1 = col(b1); c2 = col(b2);
+    }
+    // 三次方框模糊，再把亮度壓在暗部，白字永遠看得清楚
+    const R = 9, buf = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) for (let k = 0; k < 3; k++) buf[i * 3 + k] = d[i * 4 + k];
+    const tmp = new Float32Array(buf.length);
+    const pass = (src, dst, n, m, st, ln) => { for (let j = 0; j < m; j++) for (let k = 0; k < 3; k++){ let sum = 0; const at = (i) => src[(Math.max(0, Math.min(n - 1, i)) * st + j * ln) * 3 + k]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < n; i++){ dst[(i * st + j * ln) * 3 + k] = sum / (2 * R + 1); sum += at(i + R + 1) - at(i - R); } } };
+    for (let q = 0; q < 3; q++){ pass(buf, tmp, W, H, 1, W); pass(tmp, buf, H, W, W, 1); }
+    for (let i = 0; i < W * H; i++){ const [h, s, l] = rgb2hsl(buf[i * 3], buf[i * 3 + 1], buf[i * 3 + 2]), o = hsl2rgb(h, Math.min(.82, s * 1.7 + .06), .07 + l * .3); d[i * 4] = o[0]; d[i * 4 + 1] = o[1]; d[i * 4 + 2] = o[2]; }
+    x.putImageData(id, 0, 0); return {bg: c, c1, c2};
+  }
+  let grainCv = null;
+  function grain(){ if (grainCv) return grainCv; const c = grainCv = newCv(180, 180), x = c.getContext("2d"), id = x.createImageData(180, 180); for (let i = 0; i < id.data.length; i += 4){ const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 16; } x.putImageData(id, 0, 0); return c; }
+  let glowCv = null;
+  function glowDot(){ if (glowCv) return glowCv; const c = glowCv = newCv(256, 256), x = c.getContext("2d"), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(.4, "rgba(255,255,255,.16)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return c; }
+  function backdrop(ctx, A, m){
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(A.mood.bg, -110 + Math.sin(m * .35) * 60, -130 + Math.cos(m * .27) * 60, RW + 220, RH + 260);
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .16; const g = glowDot();
+    ctx.drawImage(g, 520 + Math.sin(m * .5) * 160, -260 + Math.cos(m * .4) * 90, 900, 900); ctx.drawImage(g, -320 + Math.cos(m * .45) * 130, 640 + Math.sin(m * .38) * 120, 860, 860); ctx.restore();
+    const v = ctx.createLinearGradient(0, 0, 0, RH); v.addColorStop(0, "rgba(6,4,9,.42)"); v.addColorStop(.3, "rgba(6,4,9,0)"); v.addColorStop(.7, "rgba(6,4,9,.05)"); v.addColorStop(1, "rgba(6,4,9,.6)"); ctx.fillStyle = v; ctx.fillRect(0, 0, RW, RH);
+  }
+  function finish(ctx, d){ ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.fillStyle = ctx.createPattern(grain(), "repeat"); ctx.fillRect(0, 0, RW, RH); ctx.restore(); T(ctx, "委託紀錄簿 by 懧雃", RM, RH - 52, 24, {w: 400, a: .8}); T(ctx, `${d.y} 年度回顧`, RW - RM, RH - 52, 24, {w: 400, a: .8, align: "right"}); }
+  // 四角星光
+  function star(ctx, x, y, r, a, color){ if (a <= 0 || r <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.fillStyle = color; ctx.beginPath(); for (let i = 0; i < 4; i++){ const q = i * TAU / 4; ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r); ctx.lineTo(Math.cos(q + TAU / 8) * r * .16, Math.sin(q + TAU / 8) * r * .16); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+  function stars(ctx, A, m, t, n, box, seed = 1, big = 26){ for (let i = 0; i < n; i++){ const x = box[0] + rnd(seed + i) * box[2], y = box[1] + rnd(seed + i + 50) * box[3], tw = .35 + .65 * Math.abs(Math.sin(m * (1 + rnd(i + seed + 9)) + i)); star(ctx, x, y, (8 + rnd(seed + i + 80) * big) * (.7 + .3 * tw), tw * pt(t, .5 + rnd(i + seed) * .8, .5), i % 3 ? "#fff" : A.c2); } }
+  // 彩帶：從中間噴出後慢慢飄落
+  function confetti(ctx, A, t, m, cx, cy, n){
+    for (let i = 0; i < n; i++){ const k = t - .7 - rnd(i) * .25; if (k <= 0) continue; const q = -Math.PI * (.05 + .9 * rnd(i + 11)), v = 620 + 780 * rnd(i + 23), e = eExpo(clamp1(k / 1.8)), x = cx + Math.cos(q) * v * e, y = cy + Math.sin(q) * v * e * .82 + Math.min(k, 2.2) ** 2 * 62 + Math.sin(m * 1.3 + i) * 10;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(i + m * (rnd(i + 5) - .5) * 2.4); ctx.scale(1, .35 + .65 * Math.abs(Math.sin(m * 1.7 + i))); ctx.fillStyle = [A.c1, A.c2, "#fff"][i % 3]; ctx.globalAlpha = (y > 90 && y < 200 && Math.abs(x - RW / 2) < 260 ? 0 : .95) * clamp1(k * 5); ctx.fillRect(-11, -7, 22, 14); ctx.restore(); }
+  }
+  // 插圖卡片（有陰影、可以傾斜）
+  function card(ctx, im, cx, cy, w, h, rot = 0, {a = 1, r = 18, edge = 0} = {}){
+    if (!im || a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.fillStyle = "rgba(0,0,0,.2)"; for (let i = 3; i > 0; i--){ rr(ctx, -w / 2 - i * 5, -h / 2 + 10 - i * 3, w + i * 10, h + i * 10, r + i * 4); ctx.fill(); }
+    if (edge){ rr(ctx, -w / 2 - edge, -h / 2 - edge, w + edge * 2, h + edge * 2, r + edge * .6); ctx.fillStyle = "#fbf7f0"; ctx.fill(); }
+    rr(ctx, -w / 2, -h / 2, w, h, r); ctx.save(); ctx.clip(); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); ctx.restore();
+  }
+  // 讀一張插圖，先裁成需要的大小（直幅圖偏上取景，比較不會切到臉），需要時把浮水印也畫好
+  async function tile(id, r, w, h, o, {big = false, contain = false} = {}){
+    let im = null;
+    try { if (big) im = await loadForExport(id, 1100); else { im = new Image(); im.src = (await getThumb(id)).url; await im.decode(); } } catch(_){ return null; }
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih) return null;
+    if (contain){ const s = Math.min(w / iw, h / ih); w = iw * s; h = ih * s; }
+    const c = newCv(w, h), x = c.getContext("2d"), s = Math.max(c.width / iw, c.height / ih), sw = c.width / s, sh = c.height / s;
+    x.fillStyle = "#e6bfb1"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(im, (iw - sw) / 2, (ih - sh) * .25, sw, sh, 0, 0, c.width, c.height);
+    if (o.wm) drawWatermark(x, 0, 0, c.width, c.height, wmTextFor(r), wmSettings.opacity, 0);
+    if (big) im.width = im.height = 0; else im.src = ""; return c;
+  }
+  const spread = (list, k) => list.length <= k ? list.slice() : Array.from({length: k}, (_, i) => list[Math.round(i * (list.length - 1) / (k - 1))]);
+  const namesOf = (ms) => ms.length > 3 ? `${ms.length} 個月` : ms.map(o => `${o.m} 月`).join("、");
+  const plain = (v) => Math.round(v).toLocaleString("en-US");
+
+  // ---- 每一張回顧：load 先把圖準備好；draw(t, m)：t＝進場動畫的秒數，m＝持續飄動的秒數 ----
   function reviewSlides(d){
-    const S = [], add = (name, bg, draw) => S.push({name, bg, draw});
+    const S = [], add = (name, load, draw) => S.push({name, load, draw});
     const now = new Date(), going = String(now.getFullYear()) === d.y && !(now.getMonth() === 11 && now.getDate() === 31);
     const money = (o) => o.amount && d.sum > 0;                 // 不顯示金額時，整份改用「筆數」來說
     const metric = (o) => money(o) ? (x) => x.sum : (x) => x.n;
     const say = (o) => money(o) ? (x) => fmtTWD(x.sum) : (x) => `${x.n} 筆`;
+    const first = (r) => d.live(r)[0], day = (r) => { const p = String(r.date).split("-"); return `${Number(p[1])}/${Number(p[2])}`; };
+    const headline = (ctx, t, small, big, max = RB) => { rise(ctx, t, .1, () => T(ctx, small, RM, 150, 36, {w: 400, a: .85, max})); rise(ctx, t, .25, () => T(ctx, big, RM, 240, 76, {w: 900, max})); };
 
-    add("封面", RC.accent, async (ctx, o) => {
-      tx1(ctx, going ? `我的委託回顧・到 ${now.getMonth() + 1} 月 ${now.getDate()} 日` : "我的委託回顧", RM, 150, 36, {color: RC.cream});
-      tx1(ctx, d.y, RM - 8, 400, 290, {serif: true, color: RC.cream, max: RB + 8});
-      const n = d.withImg.length, take = n >= 6 ? 6 : n >= 4 ? 4 : n, cols = take === 6 || take === 3 ? 3 : take === 1 ? 1 : 2, rows = take ? Math.ceil(take / cols) : 0;
-      const top = 480, H = 610, g = 16, cw = (RB - g * (cols - 1)) / cols, ch = rows ? (H - g * (rows - 1)) / rows : 0;
-      for (let i = 0; i < take; i++){ const r = d.withImg[Math.round(i * (n - 1) / Math.max(1, take - 1))]; await rvImg(ctx, d.live(r)[0], r, RM + (i % cols) * (cw + g), top + Math.floor(i / cols) * (ch + g), cw, ch, o, {big: take === 1}); }
-      tx1(ctx, [`${d.rs.length} 筆委託`, d.artists.length ? `${d.artists.length} 位繪師` : "", d.imgs.length ? `${d.imgs.length} 張插圖` : ""].filter(Boolean).join("・"), RM, take ? 1190 : 620, 50, {serif: true, color: RC.cream, max: RB});
-      rvFoot(ctx, d, "rgba(246,241,232,.85)");
+    // 1 封面：年份的數字裡面裝滿自己的插圖
+    add("封面", async (o) => {
+      const A = {im: []}; for (const r of spread(d.withImg, 12)){ const c = await tile(first(r), r, 260, 320, o); if (c) A.im.push(c); }
+      A.mood = moodOf(A.im); const M = A.mask = newCv(RW, 900), x = M.getContext("2d");
+      let z = 640; x.font = fnt(z, "num"); const a = d.y.slice(0, 2), b = d.y.slice(2); z = Math.min(560, Math.floor(z * 930 / Math.max(x.measureText(a).width, x.measureText(b).width))); A.z = z;
+      x.font = fnt(z, "num"); x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; const L = A.lines = [[a, RM - 6, z * .74 + 10], [b, RM - 6, z * 1.54 + 20]]; L.forEach(l => x.fillText(...l)); A.buf = newCv(RW, 900); return A;
+    }, (ctx, d2, A, o, t, m) => {
+      const top = 262, p = pt(t, .15, 1, eBack);
+      rise(ctx, t, .05, () => T(ctx, "我的委託回顧", RM, 168, 72, {w: 900, max: RB - 250}));
+      if (going) rise(ctx, t, .2, () => T(ctx, `到 ${now.getMonth() + 1} 月 ${now.getDate()} 日`, RW - RM, 164, 32, {w: 400, a: .85, align: "right"}));
+      ctx.save(); ctx.translate(0, top); ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.font = fnt(A.z, "num");      // 向外擴散的外框
+      for (let i = 3; i > 0; i--){ const q = pt(t, .7 + i * .12, .8) * i * (15 + Math.sin(m * .9) * 3); ctx.globalAlpha = .75 - i * .18; ctx.strokeStyle = i % 2 ? A.mood.c1 : A.mood.c2; if (q > 1) A.lines.forEach(l => ctx.strokeText(l[0], l[1] + q, l[2] + q)); } ctx.restore();
+      const x = A.buf.getContext("2d"); x.globalCompositeOperation = "source-over"; x.fillStyle = grad(x, A.mood, 0, 0, RW, 900); x.fillRect(0, 0, RW, 900);
+      if (A.im.length){ const cw = 254, ch = 312, n = A.im.length; for (let c = 0; c < 5; c++){ const off = ((c % 2 ? -1 : 1) * m * 16 + c * 90) % ch; for (let r = -1; r < 5; r++){ const im = A.im[(((c * 5 + r * 3) % n) + n) % n]; x.drawImage(im, c * cw - 60, r * ch + off, cw - 6, ch - 6); } } }
+      x.globalCompositeOperation = "destination-in"; x.drawImage(A.mask, 0, 0);
+      ctx.save(); ctx.globalAlpha = clamp1(p * 1.4); ctx.translate(RW / 2, top + 430); ctx.scale(.7 + .3 * p, .7 + .3 * p); ctx.drawImage(A.buf, -RW / 2, -430); ctx.restore();
+      const st = [[d.rs.length, "筆委託"], [d.artists.length, "位繪師"], [d.imgs.length, "張插圖"]].filter(q => q[0]);
+      st.forEach(([n, k], i) => rise(ctx, t, .9 + i * .14, () => { const x0 = RM + i * RB / 3; const w = T(ctx, plain(n * pt(t, .9 + i * .14, 1, eExpo)), x0, 1212, 76, {num: true, max: 200}); T(ctx, k, x0 + w + 12, 1210, 30, {w: 700}); }));
+      stars(ctx, A.mood, m, t, 7, [60, 210, 960, 880], 3);
     });
 
-    add("這一年", RC.ink, async (ctx, o) => {
-      const m = money(o), sub = "#cbbfb1", rows = [];
-      tx1(ctx, m ? "這一年，為喜歡的圖花了" : "這一年，一共委託了", RM, 260, 40, {color: sub});
-      tx1(ctx, m ? fmtTWD(d.sum) : `${d.rs.length} 筆`, RM, 440, 170, {serif: true, color: RC.cream, max: RB});
-      if (m){ const cnt = d.rs.length - d.missing; rows.push(["委託筆數", `${d.rs.length} 筆`], ["平均每筆", fmtTWD(d.sum / Math.max(1, cnt))]); }
-      else { if (d.artists.length) rows.push(["合作的繪師", `${d.artists.length} 位`]); }
-      rows.push(["收到的插圖", `${d.imgs.length} 張`]);
-      if (d.gifs) rows.push(["其中 GIF 動圖", `${d.gifs} 張`]);
-      if (d.prev && !(m && (d.missing || d.prev.missing))){ const a = m ? d.sum : d.rs.length, b = m ? d.prev.sum : d.prev.n, df = a - b;
-        if (b > 0) rows.push([`和 ${d.prev.y} 年比`, df === 0 ? "一樣多" : `${df > 0 ? "多" : "少"} ${m ? fmtTWD(Math.abs(df)) : Math.abs(df) + " 筆"}`]); }
-      rows.slice(0, 5).forEach(([k, v], i) => { const y = 620 + i * 116; ctx.fillStyle = "rgba(246,241,232,.2)"; ctx.fillRect(RM, y - 66, RB, 2); tx1(ctx, k, RM, y + 6, 36, {color: sub}); tx1(ctx, v, RW - RM, y + 8, 46, {serif: true, color: RC.cream, align: "right", max: RB - 330}); });
-      if (m && d.missing) tx1(ctx, `另有 ${d.missing} 筆外幣還沒換算，沒有算進來`, RM, 1220, 26, {color: sub});
-      rvFoot(ctx, d, sub);
+    // 2 這一年：數字往上跳，插圖一張一張丟出來
+    add("這一年", async (o) => { const A = {im: []}; for (const r of spread(d.withImg, 12)){ const c = await tile(first(r), r, 270, 340, o); if (c) A.im.push(c); } A.mood = moodOf(A.im.slice().reverse()); return A; },
+    (ctx, d2, A, o, t, m) => {
+      const mo = money(o), v = (mo ? d.sum : d.rs.length) * pt(t, .3, 1.9, eExpo);
+      rise(ctx, t, .05, () => T(ctx, mo ? "這一年，為喜歡的圖花了" : "這一年，一共委託了", RM, 168, 44, {w: 700, a: .92}));
+      ctx.font = fnt(230, "num"); const full = plain(mo ? d.sum : d.rs.length), unit = mo ? 0 : 130, fz = Math.min(230, Math.floor(230 * (RB - unit) / ctx.measureText(full).width));
+      if (mo) rise(ctx, t, .15, () => T(ctx, "NT$", RM, 262, 52, {num: true, color: A.mood.c2}));
+      const by = mo ? 282 + fz * .76 : 210 + fz * .8, w = T(ctx, plain(v), RM - 4, by, fz, {num: true, color: grad(ctx, A.mood, RM, by - fz, RW - RM, by), a: pt(t, .2, .4)});
+      if (!mo) T(ctx, "筆", RM + w + 14, by, 90, {w: 900, a: pt(t, .4, .5)});
+      const n = A.im.length, y0 = 800, hop = [5, 3, 2, 1].find(q => n % q || q === 1);       // hop：跳著擺，左右才會平均
+      for (let i = 0; i < n; i++){ const p = pt(t, .45 + i * .13, .75, eOut); if (p <= 0) continue; const u = n > 1 ? i / (n - 1) : .5, tx = mix(230, 850, (i * hop % n) / Math.max(1, n - 1)) * (n > 1 ? 1 : 0) + (n > 1 ? 0 : RW / 2), ty = y0 + (rnd(i + 4) - .5) * 190, rot = (rnd(i + 31) - .5) * .5; const sc = n < 4 ? 1.25 : 1;
+        card(ctx, A.im[i], tx, mix(1700, ty, p) + Math.sin(m * .8 + i) * 4, 236 * sc, 297 * sc, mix(rot * 5, rot, p) + Math.sin(m * .5 + i) * .008, {edge: 9, r: 8}); }
+      const facts = [];
+      if (mo) facts.push(["平均每筆", fmtTWD(d.sum / Math.max(1, d.rs.length - d.missing))], ["委託", `${d.rs.length} 筆`]); else if (d.artists.length) facts.push(["合作繪師", `${d.artists.length} 位`]);
+      if (d.imgs.length) facts.push(["收到插圖", `${d.imgs.length} 張`]);
+      if (d.prev && !(mo && (d.missing || d.prev.missing))){ const a = mo ? d.sum : d.rs.length, b = mo ? d.prev.sum : d.prev.n, df = a - b; if (b > 0) facts.push([`比 ${d.prev.y} 年`, df === 0 ? "一樣多" : `${df > 0 ? "多" : "少"} ${mo ? fmtTWD(Math.abs(df)) : Math.abs(df) + " 筆"}`]); }
+      const g = ctx.createLinearGradient(0, 960, 0, 1130); g.addColorStop(0, "rgba(8,5,11,0)"); g.addColorStop(1, "rgba(8,5,11,.86)"); ctx.fillStyle = g; ctx.fillRect(0, 960, RW, RH - 960);
+      const F = facts.slice(0, 4); let fs = 44, ws, sum; do { ws = F.map(([k, val]) => { ctx.font = fnt(fs, "", 900); const a = ctx.measureText(val).width; ctx.font = fnt(28, "", 400); return Math.max(a, ctx.measureText(k).width); }); sum = ws.reduce((a, b) => a + b, 0); } while (sum > RB - 34 * (F.length - 1) && (fs -= 2) > 20);
+      const gp = F.length > 1 ? Math.min(150, (RB - sum) / (F.length - 1)) : 0; let fx = RM; F.forEach(([k, val], i) => { const x = fx; fx += ws[i] + gp; rise(ctx, t, 1.5 + i * .12, () => { T(ctx, k, x, 1142, 28, {w: 400, a: .85}); T(ctx, val, x, 1200, fs, {w: 900}); }); });
+      if (mo && d.missing) rise(ctx, t, 2, () => T(ctx, `另有 ${d.missing} 筆外幣還沒換算，沒有算進來`, RM, 1248, 24, {w: 400, a: .8}));
     });
 
-    if (d.rs.length >= 2) add("每個月", RC.paper, async (ctx, o) => {
-      const f = metric(o), sy = say(o), max = Math.max(...d.months.map(f)), best = d.months.filter(x => f(x) === max && max > 0);
-      rvHead(ctx, money(o) ? "哪個月花最多？" : "哪個月委託最多？", namesOf(best));
-      tx1(ctx, `${best.length > 1 ? "一樣多，各 " : ""}${sy(best[0])}${money(o) && best.length === 1 ? `・${best[0].n} 筆` : ""}`, RM, 300, 38, {w: 700, color: RC.accent});
-      const base = 1130, H = 640, step = RB / 12, bw = 48;
-      ctx.fillStyle = RC.line; ctx.fillRect(RM, base, RB, 3);
-      d.months.forEach((x, i) => { const cx = RM + step * i + step / 2, h = max ? f(x) / max * H : 0, on = best.includes(x);
-        if (h > 0){ const hh = Math.max(8, h), rad = Math.min(8, hh / 2); ctx.beginPath(); ctx.moveTo(cx - bw / 2, base); ctx.lineTo(cx - bw / 2, base - hh + rad); ctx.arcTo(cx - bw / 2, base - hh, cx, base - hh, rad); ctx.arcTo(cx + bw / 2, base - hh, cx + bw / 2, base, rad); ctx.lineTo(cx + bw / 2, base); ctx.closePath(); ctx.fillStyle = on ? RC.accent : RC.soft; ctx.fill(); }
-        tx1(ctx, `${x.m}月`, cx, base + 48, 26, {w: on ? 700 : 400, color: on ? RC.accent : RC.muted, align: "center"}); });
-      rvFoot(ctx, d, RC.muted);
+    // 3 每個月：長條圖就是那個月的插圖
+    if (d.rs.length >= 2) add("每個月", async (o) => {
+      const f = metric(o), max = Math.max(...d.months.map(f)), A = {f, max, bars: []}, best = d.months.filter(x => f(x) === max && max > 0); A.best = best;
+      for (const x of d.months){ const h = max ? f(x) / max * 640 : 0; let im = null; if (h > 0){ const r = x.rs.slice().sort((a, b) => d.val(b) - d.val(a)).find(q => d.live(q).length); if (r) im = await tile(first(r), r, 62, Math.max(24, h), o); } A.bars.push({x, h: h > 0 ? Math.max(24, h) : 0, im}); }
+      const br = best.flatMap(x => x.rs).find(r => d.live(r).length), bi = br && await tile(first(br), br, 260, 320, {}); A.mood = moodOf([bi]); return A;
+    }, (ctx, d2, A, o, t, m) => {
+      const sy = say(o), b = A.best;
+      headline(ctx, t, money(o) ? "哪個月花最多？" : "哪個月委託最多？", "");
+      rise(ctx, t, .9, () => T(ctx, namesOf(b), RM, 282, 128, {w: 900, max: RB, color: grad(ctx, A.mood, RM, 180, RM + 460, 290)}));
+      rise(ctx, t, 1.1, () => T(ctx, `${b.length > 1 ? "一樣多，各 " : ""}${sy(b[0])}${money(o) && b.length === 1 ? `・${b[0].n} 筆` : ""}`, RM, 356, 42, {w: 700, max: RB}));
+      const base = 1150, step = RB / 12, bw = 62;
+      A.bars.forEach(({x, h, im}, i) => { const cx = RM + step * i + step / 2, on = b.includes(x), p = pt(t, .25 + i * .06, .9, eBack), hh = h * p;
+        if (h > 0 && hh > 2){
+          if (on){ const q = pt(t, 1, .8); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = q * (.55 + .2 * Math.sin(m * 2)); ctx.drawImage(glowDot(), cx - 170, base - hh - 170, 340, hh + 300); ctx.restore(); }
+          ctx.save(); rr(ctx, cx - bw / 2, base - hh, bw, hh, Math.min(14, hh / 2)); ctx.clip();
+          if (im) ctx.drawImage(im, cx - bw / 2, base - hh, bw, Math.max(h, hh)); else { ctx.fillStyle = grad(ctx, A.mood, 0, base - hh, 0, base); ctx.fillRect(cx - bw / 2, base - hh, bw, hh); }
+          if (!on){ ctx.fillStyle = `rgba(10,6,14,${.5 * pt(t, .9, .6)})`; ctx.fillRect(cx - bw / 2, base - hh, bw, hh); } ctx.restore();
+          if (on){ rr(ctx, cx - bw / 2, base - hh, bw, hh, Math.min(14, hh / 2)); ctx.lineWidth = 5; ctx.strokeStyle = A.mood.c2; ctx.globalAlpha = pt(t, 1, .5); ctx.stroke(); ctx.globalAlpha = 1; star(ctx, cx, base - hh - 34, 24 + 4 * Math.sin(m * 3), pt(t, 1.1, .5), A.mood.c2); }
+        } else { ctx.fillStyle = "rgba(255,255,255,.28)"; rr(ctx, cx - bw / 2, base - 5, bw, 5, 2); ctx.fill(); }
+        T(ctx, String(x.m), cx, base + 44, on ? 32 : 26, {w: on ? 900 : 400, align: "center", a: on ? 1 : .8, color: on ? A.mood.c2 : "#fff"}); });
+      T(ctx, "月份", RM, base + 84, 24, {w: 400, a: .7});
     });
 
-    if (d.months.filter(x => x.n).length >= 2 && d.withImg.length) add("花最多的月份", RC.paper, async (ctx, o) => {
-      const f = metric(o), sy = say(o), tops = d.months.filter(x => f(x) > 0).sort((a, b) => f(b) - f(a) || a.m - b.m).slice(0, 3);
-      rvHead(ctx, "那時候委託了這些圖", `${money(o) ? "花" : "委託"}最多的${tops.length > 1 ? ` ${tops.length} 個月` : "月份"}`);
-      const H = 296, g = 22, iw = 186, ih = 240;
-      for (let i = 0; i < tops.length; i++){
-        const x = tops[i], y = 284 + i * (H + g);
-        rr(ctx, RM, y, RB, H, 26); ctx.fillStyle = RC.card; ctx.fill(); ctx.strokeStyle = RC.line; ctx.lineWidth = 2; ctx.stroke();
-        tx1(ctx, `${x.m} 月`, RM + 34, y + 118, 72, {serif: true});
-        tx1(ctx, sy(x), RM + 36, y + 178, 36, {w: 700, color: RC.accent, max: 226});
-        if (money(o)) tx1(ctx, `${x.n} 筆`, RM + 36, y + 226, 28, {color: RC.muted});
-        const pics = x.rs.slice().sort((a, b) => d.val(b) - d.val(a)).flatMap(r => d.live(r).map((id, k) => ({id, r, k}))).sort((a, b) => a.k - b.k);
-        const show = pics.slice(0, 3);
-        for (let j = 0; j < show.length; j++) await rvImg(ctx, show[j].id, show[j].r, RW - RM - 28 - (show.length - j) * iw - (show.length - 1 - j) * 14, y + 28, iw, ih, o, {more: j === 2 && pics.length > 3 ? pics.length - 2 : 0});
-        if (!show.length) tx1(ctx, "這個月還沒有放插圖", RW - RM - 40, y + 160, 28, {color: RC.muted, align: "right"});
+    // 4 花最多的月份：那幾個月委託了哪些圖
+    if (d.months.filter(x => x.n).length >= 2 && d.withImg.length) add("花最多的月份", async (o) => {
+      const f = metric(o), A = {rows: []}; A.tops = d.months.filter(x => f(x) > 0).sort((a, b) => f(b) - f(a) || a.m - b.m).slice(0, 3);
+      for (let i = 0; i < A.tops.length; i++){ const x = A.tops[i], all = x.rs.slice().sort((a, b) => d.val(b) - d.val(a)).flatMap(r => d.live(r).map((id, k) => ({id, r, k}))).sort((a, b) => a.k - b.k), im = []; for (const q of all.slice(0, 3)){ const c = await tile(q.id, q.r, i ? 200 : 250, i ? 250 : 320, o); if (c) im.push(c); } A.rows.push({x, im, more: Math.max(0, all.length - 3)}); }
+      A.mood = moodOf(A.rows.flatMap(r => r.im)); return A;
+    }, (ctx, d2, A, o, t, m) => {
+      const sy = say(o); headline(ctx, t, "那時候委託了這些圖", `${money(o) ? "花" : "委託"}最多的${A.tops.length > 1 ? ` ${A.tops.length} 個月` : "月份"}`);
+      const Y = [[720], [560, 960], [470, 806, 1086]][A.rows.length - 1];
+      A.rows.forEach(({x, im, more}, i) => { const y = Y[i], at = .4 + i * .3, p = pt(t, at, .8), k = i ? 1 : 1.25;
+        const w = i ? 176 : 226, h = i ? 220 : 290, gap = i ? 112 : 132, room = (im.length ? RW - RM - w - (im.length - 1) * gap - 44 : RW - RM - 280) - (RM + (i ? 118 : 150));
+        ctx.save(); ctx.globalAlpha = p; ctx.translate((1 - p) * -260, 0);
+        ctx.font = fnt(i ? 210 : 280, "num"); ctx.lineWidth = 3; ctx.strokeStyle = i ? "rgba(255,255,255,.34)" : A.mood.c2; ctx.strokeText(String(i + 1), RM - 14, y + (i ? 76 : 100));
+        T(ctx, `${x.m} 月`, RM + (i ? 116 : 148), y - 4, 84 * k, {w: 900, max: room}); T(ctx, sy(x), RM + (i ? 118 : 150), y + 54 * k, 38 * k, {w: 700, color: A.mood.c2, max: room}); if (money(o)) T(ctx, `${x.n} 筆`, RM + (i ? 118 : 150), y + 98 * k, 28, {w: 400, a: .85}); ctx.restore();
+        
+        for (let j = im.length - 1; j >= 0; j--){ const q = pt(t, at + .15 + j * .12, .8, eBack), cx = RW - RM - w / 2 - 6 - j * gap; card(ctx, im[im.length - 1 - j], mix(RW + 300, cx, q), y + 4 + Math.sin(m * .9 + i + j) * 4, w, h, ((im.length - 1) / 2 - j) * .07, {r: 16, edge: 0}); }
+        if (more){ const q = pt(t, at + .8, .4, eBack), cx = RW - RM - 20, cy = y + h / 2 - 14; ctx.save(); ctx.translate(cx, cy); ctx.scale(q, q); ctx.beginPath(); ctx.arc(0, 0, 36, 0, TAU); ctx.fillStyle = A.mood.c2; ctx.fill(); T(ctx, `+${more}`, 0, 11, 30, {w: 900, color: "#17101c", align: "center"}); ctx.restore(); }
+        if (!im.length) T(ctx, "這個月還沒有放插圖", RW - RM, y + 10, 28, {w: 400, a: .7 * p, align: "right"}); });
+    });
+
+    // 5 繪師：第一名站在光環裡（一樣多就一起站上來）
+    if (d.artists.length && d.rs.length >= 2) add("繪師", async (o) => {
+      const L = d.artists, tie = L.filter(a => a.n === L[0].n).length, A = {hero: L.slice(0, tie <= 3 ? tie : 1), tie};
+      if (tie > 3) A.hero = []; A.rest = L.slice(A.hero.length, A.hero.length + (A.hero.length ? 4 : 6)); A.left = L.length - A.hero.length - A.rest.length;
+      const face = async (a, z) => { const r = a.rs.filter(q => d.live(q).length).sort((p, q) => d.val(q) - d.val(p))[0]; return r ? tile(first(r), r, z, z, {}) : null; };
+      A.hi = []; for (const a of A.hero) A.hi.push(await face(a, 420)); A.ri = []; for (const a of A.rest) A.ri.push(await face(a, 150)); A.mood = moodOf([...A.hi, ...A.ri]); return A;
+    }, (ctx, d2, A, o, t, m) => {
+      const orb = (a, im, cx, cy, z, p) => { ctx.save(); ctx.translate(cx, cy); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, z / 2, 0, TAU); ctx.save(); ctx.clip(); if (im) ctx.drawImage(im, -z / 2, -z / 2, z, z); else { ctx.fillStyle = grad(ctx, A.mood, -z / 2, -z / 2, z / 2, z / 2); ctx.fillRect(-z / 2, -z / 2, z, z); T(ctx, [...a.name][0], 0, z * .16, z * .46, {w: 900, color: "#17101c", align: "center"}); } ctx.restore(); ctx.restore(); };
+      const info = (a) => `${a.n} 筆${money(o) && a.sum ? `・${fmtTWD(a.sum)}` : ""}`, H = A.hero, n = H.length;
+      rise(ctx, t, .1, () => T(ctx, n ? "這一年最常合作的繪師" : "這一年合作過的繪師", RW / 2, 168, 44, {w: 700, a: .92, align: "center"}));
+      if (n){
+        const z = [0, 430, 340, 236][n], cy = A.rest.length ? 460 : 600;
+        H.forEach((a, i) => { const cx = RW / 2 + (i - (n - 1) / 2) * (z + 92), p = pt(t, .3 + i * .15, .9, eBack);
+          ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = p * (.5 + .12 * Math.sin(m * 1.6)); ctx.drawImage(glowDot(), cx - z, cy - z, z * 2, z * 2); ctx.restore();
+          orb(a, A.hi[i], cx, cy, z, p);
+          for (let k = 0; k < 2; k++){ ctx.save(); ctx.translate(cx, cy); ctx.rotate(m * (k ? -.5 : .8)); ctx.lineCap = "round"; ctx.lineWidth = k ? 4 : 10; ctx.strokeStyle = k ? "rgba(255,255,255,.7)" : grad(ctx, A.mood, -z / 2, 0, z / 2, 0); for (let q = 0; q < 3; q++){ ctx.beginPath(); ctx.arc(0, 0, z / 2 + (k ? 40 : 20), q * TAU / 3, q * TAU / 3 + TAU / 3 * .72 * pt(t, .6, 1)); ctx.stroke(); } ctx.restore(); }
+          rise(ctx, t, .8 + i * .12, () => { T(ctx, oneLine(ctx, a.name, n > 1 ? z + 40 : RB, n > 1 ? 46 : 86, 900), cx, cy + z / 2 + (n > 1 ? 104 : 138), n > 1 ? 46 : 86, {w: 900, align: "center"}); T(ctx, info(a), cx, cy + z / 2 + (n > 1 ? 150 : 192), n > 1 ? 28 : 36, {w: 700, color: A.mood.c2, align: "center", max: n > 1 ? z + 44 : RB}); }); });
       }
-      rvFoot(ctx, d, RC.muted);
+      const y0 = n ? 1000 : 390, rh = n ? 124 : 250, zz = n ? 92 : 170, ns = n ? 34 : 40;
+      A.rest.forEach((a, i) => { const x = RM + (i % 2) * (RB / 2 + 10), y = y0 + Math.floor(i / 2) * rh, p = pt(t, 1.1 + i * .1, .6, eBack); orb(a, A.ri[i], x + zz / 2, y, zz, p); rise(ctx, t, 1.15 + i * .1, () => { T(ctx, oneLine(ctx, a.name, RB / 2 - zz - 40, ns, 700), x + zz + 22, y - 4, ns, {w: 700}); T(ctx, info(a), x + zz + 22, y + 36, 26, {w: 400, a: .85, max: RB / 2 - zz - 40}); }); });
+      if (A.left > 0) rise(ctx, t, 1.6, () => T(ctx, `還有 ${A.left} 位繪師，謝謝你們`, RW / 2, n ? 1228 : 1110, 30, {w: 400, a: .85, align: "center"}));
+      if (n) stars(ctx, A.mood, m, t, 6, [60, 220, 960, 480], 17);
     });
 
-    if (d.artists.length && d.rs.length >= 2) add("繪師", RC.paper, async (ctx, o) => {
-      const list = d.artists.slice(0, 5), one = list.length === 1;
-      rvHead(ctx, "這一年最常合作的繪師", oneLine(ctx, list.length > 1 && list[1].n === list[0].n ? "謝謝你們畫出這些圖" : list[0].name, 700, 56, 700));
-      const max = list[0].n, few = list.length <= 3, H = few ? 288 : 176, A = few ? 220 : 132, tx0 = RM + A + (few ? 36 : 28), cy = few ? 44 : 0, ns = few ? 48 : 40;
-      for (let i = 0; i < list.length; i++){
-        const a = list[i], y = 300 + i * H, pic = a.rs.filter(r => d.live(r).length).sort((p, q) => d.val(q) - d.val(p))[0];
-        if (pic) await rvImg(ctx, d.live(pic)[0], pic, RM, y, A, A, {}, {radius: A / 2});
-        else { ctx.beginPath(); ctx.arc(RM + A / 2, y + A / 2, A / 2, 0, 7); ctx.fillStyle = RC.soft; ctx.fill(); tx1(ctx, [...a.name][0], RM + A / 2, y + A / 2 + A * 0.15, Math.round(A * 0.42), {serif: true, color: RC.accent, align: "center"}); }
-        const right = `${a.n} 筆${money(o) && a.sum ? `・${fmtTWD(a.sum)}` : ""}`; const rw = tx1(ctx, right, RW - RM, y + 60 + cy, 32, {color: RC.muted, align: "right"});
-        const bw = RW - RM - tx0;
-        tx1(ctx, oneLine(ctx, a.name, bw - rw - 24, ns, 700), tx0, y + 62 + cy, ns, {w: 700});
-        rr(ctx, tx0, y + 90 + cy, bw, 12, 6); ctx.fillStyle = RC.line; ctx.fill(); rr(ctx, tx0, y + 90 + cy, Math.max(12, bw * a.n / max), 12, 6); ctx.fillStyle = RC.accent; ctx.fill();
-      }
-      if (d.artists.length > 5) tx1(ctx, `還有 ${d.artists.length - 5} 位繪師，謝謝你們`, RM, 300 + 5 * H + 28, 30, {color: RC.muted});
-      rvFoot(ctx, d, RC.muted);
+    // 6 年度最大手筆：聚光燈和彩帶
+    if (d.top) add("最大手筆", async (o) => { const A = {}, id = first(d.top); A.im = id ? await tile(id, d.top, 760, 730, o, {big: true, contain: true}) : null; A.mood = moodOf([A.im]); return A; },
+    (ctx, d2, A, o, t, m) => {
+      const r = d.top, im = A.im, p = pt(t, .25, .9, eBack), cy = 610;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.translate(RW / 2, -80); for (const s of [-1, 1]){ ctx.save(); ctx.rotate(s * (.24 + Math.sin(m * .7 + s) * .07)); const g = ctx.createLinearGradient(0, 0, 0, 1250); g.addColorStop(0, "rgba(255,255,255,.2)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.lineTo(260, 1250); ctx.lineTo(-260, 1250); ctx.closePath(); ctx.fill(); ctx.restore(); } ctx.restore();
+      confetti(ctx, A.mood, t, m, RW / 2, im ? 900 : 700, 64);       // 畫在插圖後面，不會擋到圖
+      rise(ctx, t, .05, () => T(ctx, "年度最大手筆", RW / 2, 172, 64, {w: 900, align: "center"}));
+      if (im){ ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .55 * p; ctx.drawImage(glowDot(), RW / 2 - im.width, cy - im.height, im.width * 2, im.height * 2); ctx.restore();
+        ctx.save(); ctx.translate(RW / 2, cy + Math.sin(m * .9) * 7); ctx.scale(.6 + .4 * p, .6 + .4 * p); card(ctx, im, 0, 0, im.width, im.height, mix(-.3, -.022, p) + Math.sin(m * .6) * .008, {a: clamp1(p * 1.5), r: 14, edge: 14});
+        const q = clamp1((t - 1.1) / .9); if (q > 0 && q < 1){ ctx.save(); rr(ctx, -im.width / 2, -im.height / 2, im.width, im.height, 14); ctx.clip(); ctx.rotate(.35); const sx = mix(-im.width, im.width, eIO(q)), g = ctx.createLinearGradient(sx - 130, 0, sx + 130, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, "rgba(255,255,255,.6)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(-1200, -1200, 2400, 2400); ctx.restore(); } ctx.restore(); }
+      const y = im ? 1096 : 660; if (im){ const g = ctx.createLinearGradient(0, 980, 0, 1120); g.addColorStop(0, "rgba(8,5,11,0)"); g.addColorStop(1, "rgba(8,5,11,.72)"); ctx.fillStyle = g; ctx.fillRect(0, 980, RW, RH - 980); }
+      if (o.amount) rise(ctx, t, .9, () => { const s = plain(d.val(r) * pt(t, .9, 1.2, eExpo)); ctx.font = fnt(im ? 84 : 130, "num"); const f = plain(d.val(r)), z = im ? 84 : 130, w = Math.min(RB - 130, ctx.measureText(f).width), x0 = RW / 2 - (w + 120) / 2; T(ctx, "NT$", x0, y, 42, {num: true, color: A.mood.c2}); T(ctx, s, x0 + 128, y, z, {num: true, max: RB - 130, color: grad(ctx, A.mood, x0, 0, x0 + w + 120, 0)}); });
+      const p2 = String(r.date).split("-"), y2 = o.amount ? y + 76 : y + 20;
+      rise(ctx, t, 1.1, () => { T(ctx, oneLine(ctx, r.title || `繪師：${r.artist}`, RB, 44, 700), RW / 2, y2, 44, {w: 700, align: "center"}); T(ctx, oneLine(ctx, `${r.title ? `繪師：${r.artist}・` : ""}${Number(p2[1])} 月 ${Number(p2[2])} 日`, RB, 28, 400), RW / 2, y2 + 46, 28, {w: 400, a: .85, align: "center"}); });
     });
 
-    if (d.top) add("最大手筆", RC.ink, async (ctx, o) => {
-      const r = d.top, sub = "#cbbfb1", ids = d.live(r);
-      tx1(ctx, "年度最大手筆", RM, 142, 40, {color: sub});
-      if (o.amount) ids.length ? tx1(ctx, fmtTWD(d.val(r)), RW - RM, 146, 52, {serif: true, color: RC.cream, align: "right", max: 460}) : tx1(ctx, fmtTWD(d.val(r)), RM, 600, 150, {serif: true, color: RC.cream, max: RB});
-      if (ids.length) await rvImg(ctx, ids[0], r, RM, 200, RB, 830, o, {big: true, contain: true});
-      const y = ids.length ? 1110 : 720;
-      tx1(ctx, oneLine(ctx, r.title || `繪師：${r.artist}`, RB, 52, 700), RM, y, 52, {w: 700, color: RC.cream});
-      const p = String(r.date).split("-"); tx1(ctx, oneLine(ctx, `${r.title ? `繪師：${r.artist}・` : ""}${Number(p[1])} 月 ${Number(p[2])} 日`, RB, 32), RM, y + 60, 32, {color: sub});
-      rvFoot(ctx, d, sub);
+    // 7 從第一張到最新一張
+    if (d.withImg.length >= 2) add("第一張和最新一張", async (o) => { const a = d.withImg[0], b = d.withImg[d.withImg.length - 1], A = {r: [a, b], im: [await tile(first(a), a, 470, 600, o, {big: true}), await tile(first(b), b, 470, 600, o, {big: true})]}; A.mood = moodOf(A.im); return A; },
+    (ctx, d2, A, o, t, m) => {
+      headline(ctx, t, `${d.y} 年的委託`, going ? "從第一張，到最新一張" : "從第一張，到最後一張");
+      const C = [[330, 600, -.075], [750, 830, .065]], cap = [[RM, 1010, "left"], [RW - RM, 384, "right"]], L = pt(t, .9, 1.2, eIO);
+      for (let i = 0; i < 2; i++){ const p = pt(t, .35 + i * .45, .95, eBack); card(ctx, A.im[i], mix(i ? 1500 : -420, C[i][0], p), C[i][1] + Math.sin(m * .8 + i * 2) * 6, 430, 549, C[i][2] + Math.sin(m * .5 + i) * .006, {edge: 12, r: 12}); }
+      ctx.save(); ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.setLineDash([4, 20]); ctx.lineDashOffset = -m * 22; ctx.strokeStyle = A.mood.c2; ctx.beginPath(); const N = 40, bz = (u) => { const q = 1 - u; return [q * q * q * 150 + 3 * q * q * u * 180 + 3 * q * u * u * 420 + u * u * u * 500, q * q * q * 1130 + 3 * q * q * u * 1236 + 3 * q * u * u * 1250 + u * u * u * 1140]; }; for (let i = 0; i <= N * L; i++) ctx.lineTo(...bz(i / N)); if (L > 0) ctx.stroke(); ctx.restore();
+      for (let i = 0; i < 2; i++) rise(ctx, t, .9 + i * .45, () => { const r = A.r[i], [x, y, al] = cap[i]; T(ctx, day(r), x, y, 72, {num: true, align: al, color: i ? A.mood.c2 : A.mood.c1}); T(ctx, oneLine(ctx, r.title || `繪師：${r.artist}`, i ? 400 : 350, 32, 700), x, y + (i ? 48 : 46), 32, {w: 700, align: al}); if (r.title) T(ctx, oneLine(ctx, `繪師：${r.artist}`, i ? 400 : 350, 26, 400), x, y + (i ? 86 : 82), 26, {w: 400, a: .85, align: al}); });
     });
 
-    if (d.withImg.length >= 2) add("第一張和最新一張", RC.paper, async (ctx, o) => {
-      rvHead(ctx, `${d.y} 年的委託`, going ? "從第一張，到最新一張" : "從第一張，到最後一張");
-      const g = 32, w = (RB - g) / 2, pair = [d.withImg[0], d.withImg[d.withImg.length - 1]];
-      for (let i = 0; i < 2; i++){ const r = pair[i], x = RM + i * (w + g), p = String(r.date).split("-");
-        await rvImg(ctx, d.live(r)[0], r, x, 310, w, 700, o, {big: true, radius: 24});
-        tx1(ctx, `${Number(p[1])} 月 ${Number(p[2])} 日`, x, 1082, 44, {serif: true, color: RC.accent});
-        tx1(ctx, oneLine(ctx, r.title || `繪師：${r.artist}`, w, 32, 700), x, 1136, 32, {w: 700});
-        if (r.title) tx1(ctx, oneLine(ctx, `繪師：${r.artist}`, w, 28), x, 1180, 28, {color: RC.muted}); }
-      rvFoot(ctx, d, RC.muted);
-    });
-
-    if (d.imgs.length >= 4) add("插圖牆", RC.accent, async (ctx, o) => {
-      const n = d.imgs.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : n <= 25 ? 5 : 6, g = 12, top = 280, H = 930;
-      const rows = Math.min(Math.ceil(n / cols), cols === 6 ? 6 : cols), cw = (RB - g * (cols - 1)) / cols, ch = Math.min((H - g * (rows - 1)) / rows, cw * 1.35), cap = rows * cols;
-      tx1(ctx, `這一年收藏的 ${n} 張插圖`, RM, 150, 36, {color: RC.cream}); tx1(ctx, "謝謝每一位繪師", RM, 232, 66, {serif: true, color: RC.cream});
-      for (let i = 0; i < Math.min(n, cap); i++){ const it = d.imgs[i]; await rvImg(ctx, it.id, it.r, RM + (i % cols) * (cw + g), top + Math.floor(i / cols) * (ch + g), cw, ch, o, {radius: 12, more: i === cap - 1 && n > cap ? n - cap + 1 : 0}); }
-      rvFoot(ctx, d, "rgba(246,241,232,.85)");
+    // 8 插圖牆：一整片斜斜地流動
+    if (d.imgs.length >= 4) add("插圖牆", async (o) => { const A = {im: []}; for (const q of spread(d.imgs, 30)){ const c = await tile(q.id, q.r, 236, 296, o); if (c) A.im.push(c); } A.mood = moodOf([0, 1, 2, 3].map(i => A.im[Math.floor(i * A.im.length / 4)])); return A; },
+    (ctx, d2, A, o, t, m) => {
+      const n = A.im.length, cw = 236, ch = 296, g = 16;
+      if (n){ ctx.save(); ctx.translate(RW / 2, RH / 2); ctx.rotate(-.21); ctx.scale(1.02, 1.02); let k = 0;
+        for (let c = 0; c < 7; c++){ const dir = c % 2 ? 1 : -1, off = ((dir * m * 26 + c * 97) % (ch + g) + ch + g) % (ch + g); for (let r = -1; r < 7; r++, k++){ const p = pt(t, .05 + (c + r) * .055, .6, eBack); if (p <= 0) continue; const x = (c - 3) * (cw + g), y = (r - 3) * (ch + g) + off; ctx.save(); ctx.translate(x, y); ctx.scale(p, p); rr(ctx, -cw / 2, -ch / 2, cw, ch, 16); ctx.clip(); ctx.drawImage(A.im[(c * 11 + (r - Math.floor(dir * m * 26 / (ch + g) + c * 97 / (ch + g)) + 700) * 3) % n], -cw / 2, -ch / 2, cw, ch); ctx.restore(); } } ctx.restore(); }
+      const q = pt(t, .7, .9), v = ctx.createLinearGradient(0, 560, 0, RH); v.addColorStop(0, "rgba(8,5,11,0)"); v.addColorStop(.42, `rgba(8,5,11,${.82 * q})`); v.addColorStop(1, `rgba(8,5,11,${.96 * q})`); ctx.fillStyle = v; ctx.fillRect(0, 560, RW, RH - 560);
+      rise(ctx, t, .9, () => { const w = T(ctx, plain(d.imgs.length * pt(t, .9, 1.3, eExpo)), RM - 4, 1040, 170, {num: true, max: 640, color: grad(ctx, A.mood, RM, 900, RM + 520, 1040)}); T(ctx, "張插圖", RM + w + 20, 1036, 64, {w: 900}); });
+      rise(ctx, t, 1.15, () => T(ctx, "謝謝每一位繪師，畫出我的這一年", RM, 1132, 46, {w: 700, max: RB}));
+      stars(ctx, A.mood, m, t, 6, [60, 120, 960, 640], 77, 30);
     });
     return S;
   }
-  async function drawSlide(slide, o){
-    const c = document.createElement("canvas"); c.width = RW; c.height = RH; const ctx = c.getContext("2d");
-    ctx.fillStyle = slide.bg; ctx.fillRect(0, 0, RW, RH);
-    await slide.draw(ctx, o);
-    const b = await toJpeg(c, 0.92); c.width = c.height = 0; return b;
+  function paintSlide(ctx, d, slide, A, o, t, m){ ctx.save(); backdrop(ctx, A, m); slide.draw(ctx, d, A, o, t, m); finish(ctx, d); ctx.restore(); }
+  const freeSlide = (A) => { if (!A) return; const go = (v) => { if (v instanceof HTMLCanvasElement) v.width = v.height = 0; else if (Array.isArray(v)) v.forEach(go); else if (v && typeof v === "object" && !(v instanceof Map)){ if (v.im || v.bg) { go(v.im); go(v.bg); } } }; Object.values(A).forEach(go); };
+  // 分享用：畫出動畫停下來的那一刻
+  async function drawSlide(d, slide, o){
+    const A = await slide.load(o), c = newCv(RW, RH); paintSlide(c.getContext("2d"), d, slide, A, o, 99, 3);
+    const b = await toJpeg(c, 0.93); c.width = c.height = 0; freeSlide(A); return b;
   }
-  const rvFonts = (d) => ensureFonts("我的委託回顧到月日這一年為喜歡圖花了共筆位繪師張插平均每收其中動和比樣多少另有外幣還沒換算進來哪個最各那幾買些放今常合作謝你們畫出大手從第到新後藏年度紀錄簿 by 懧雃NT$0123456789,・、：，？+…" + d.rs.map(r => r.artist + r.title).join(""));
+  async function rvFonts(d){
+    const text = "我的委託回顧到月日這一年為喜歡圖花了共筆位繪師張插平均每收和比多少一樣另有外幣還沒換算進來哪個最各那時候些份合作過常謝你們畫出大手從第到新後最放今度紀錄簿 by 懧雃NT$0123456789,・、：，？+…" + d.rs.map(r => r.artist + r.title).join("");
+    await Promise.all([ensureFonts(text), Promise.race([wait(4000), Promise.all([document.fonts.load(`900 90px "RvNum"`, "0123456789NT$,./+"), document.fonts.load(`900 36px "Noto Sans TC"`, text)]).catch(() => {})])]);
+  }
 
-  // ---- 看回顧 ----
-  let rv = null, rvToken = 0;       // rv：{d, slides, urls}
-  function rvIndex(){ const t = $("#rvTrack"); return Math.max(0, Math.min(rv ? rv.slides.length - 1 : 0, Math.round(t.scrollLeft / Math.max(1, t.clientWidth)))); }
-  function rvSync(){
-    if (!rv) return; const i = rvIndex(), n = rv.slides.length;
-    $("#rvCount").textContent = `${i + 1} / ${n}`;
-    [...$("#rvDots").children].forEach((x, k) => x.classList.toggle("on", k === i));
-    $("#rvPrev").disabled = i === 0; $("#rvNext").disabled = i === n - 1;
+  // ---- 看回顧：像限時動態一樣自動播放 ----
+  const RV_DUR = 6.5; let rvQ = 1;      // rvQ：畫質，手機跑不動時自動調低，動畫才會順
+  const ICON = {pause: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`, play: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>`};
+  let rv = null, rvToken = 0;       // rv：{d, slides, A:[], i, t, m, paused, hold, tr}
+  const rvCalm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function rvSize(){
+    const st = $("#rvStage"), c = $("#rvCanvas"), k = Math.min((st.clientWidth - 28) / RW, st.clientHeight / RH); if (!(k > 0)) return;
+    c.style.width = Math.floor(RW * k) + "px"; c.style.height = Math.floor(RH * k) + "px";
+    const w = Math.round(Math.min(RW, RW * k * Math.min(3, devicePixelRatio || 1)) * rvQ); if (c.width !== w){ c.width = w; c.height = Math.round(w * RH / RW); }
+    if (rv) rv.dirty = true;
   }
-  const rvGo = (k) => { const t = $("#rvTrack"); t.scrollTo({left: (rvIndex() + k) * t.clientWidth, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); };
-  function rvFree(){ rvToken++; if (rv) rv.urls.forEach(u => u && URL.revokeObjectURL(u)); rv = null; $("#rvTrack").innerHTML = ""; }
+  function rvSync(){
+    if (!rv) return; const n = rv.slides.length, i = rv.i;
+    $("#rvCount").textContent = `${i + 1} / ${n}`; $("#rvCanvas").setAttribute("aria-label", `${rv.d.y} 年度回顧，第 ${i + 1} 張：${rv.slides[i].name}`);
+    $("#rvPrev").disabled = i === 0; $("#rvNext").disabled = i === n - 1;
+    [...$("#rvSegs").children].forEach((x, k) => x.style.setProperty("--p", k < i ? 1 : 0));
+    $("#rvPause").innerHTML = rv.paused ? ICON.play : ICON.pause; $("#rvPause").setAttribute("aria-label", rv.paused ? "播放" : "暫停");
+    $("#rvTip").textContent = i === n - 1 ? "點左邊可以往回看" : rv.paused ? "已暫停" : "點一下看下一張";
+  }
+  function rvGo(k){
+    if (!rv) return; const i = Math.max(0, Math.min(rv.slides.length - 1, rv.i + k)); if (i === rv.i) return;
+    const c = $("#rvCanvas"); if (rv.A[rv.i] && !rvCalm()){ const s = newCv(c.width / 2, c.height / 2); s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); rv.tr = {im: s, dir: Math.sign(k), at: performance.now()}; }
+    rv.i = i; rv.t = 0; rv.dirty = true; rvSync(); rvLoad(i);
+  }
+  // 目前這張先做，順便把下一張準備好
+  async function rvLoad(i){
+    const my = rvToken, R = rv;
+    for (const k of [i, i + 1]){
+      if (k >= R.slides.length || R.A[k] || R.busy[k]) continue; R.busy[k] = true;
+      try { const A = await R.slides[k].load({amount: true, wm: false}); if (my !== rvToken){ freeSlide(A); return; } R.A[k] = A; } catch(err){ console.error(err); R.A[k] = {mood: moodOf([]), im: [], fail: true}; }
+      R.busy[k] = false; R.dirty = true; $("#rvShare").disabled = false;
+      if (my !== rvToken) return;
+    }
+  }
+  let rvRaf = 0, rvLast = 0, rvSlow = 0;
+  function rvFrame(now){
+    rvRaf = 0; if (!rv) return; rvRaf = requestAnimationFrame(rvFrame);
+    const gap = now - rvLast, dt = Math.min(.1, gap / 1000 || 0); rvLast = now;
+    if (document.hidden || $("#rvShareOverlay").classList.contains("show")) return;
+    const A = rv.A[rv.i], calm = rvCalm(), stop = rv.paused || rv.hold; $("#rvLoad").hidden = !!A;
+    if (!A){ if (rv.dirty){ const x = $("#rvCanvas").getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0d0a10"; x.fillRect(0, 0, $("#rvCanvas").width, $("#rvCanvas").height); } return; }
+    if (!stop){ rv.t += dt; rv.m += dt; }
+    if (!stop && !calm && rv.t > .5 && !rv.busy.some(Boolean) && gap < 400){ rvSlow = gap > 36 ? rvSlow + 1 : Math.max(0, rvSlow - .5); if (rvSlow > 24 && rvQ > .5){ rvQ = rvQ > .8 ? .7 : .5; rvSlow = 0; rvSize(); } }
+    if ((stop || calm) && !rv.dirty && !rv.tr) return;        // 暫停時不用一直重畫，省電
+    rv.dirty = false;
+    const c = $("#rvCanvas"), ctx = c.getContext("2d"), k = c.width / RW; ctx.setTransform(k, 0, 0, k, 0, 0);
+    try { if (A.fail){ backdrop(ctx, A, 1); T(ctx, "這一張沒有做成功", RW / 2, RH / 2, 40, {align: "center"}); } else paintSlide(ctx, rv.d, rv.slides[rv.i], A, {amount: true}, calm ? 99 : rv.t, calm ? 3 : rv.m); } catch(err){ console.error(err); A.fail = true; }
+    if (rv.tr){ const p = clamp1((now - rv.tr.at) / 480), e = eOut(p); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1 - e; const s = 1 + e * .12; ctx.drawImage(rv.tr.im, RW / 2 - RW * s / 2 - rv.tr.dir * e * RW * .35, RH / 2 - RH * s / 2, RW * s, RH * s); ctx.globalAlpha = 1; if (p >= 1){ rv.tr.im.width = 0; rv.tr = null; } }
+    if (!calm){ const seg = $("#rvSegs").children[rv.i]; seg && seg.style.setProperty("--p", clamp1(rv.t / RV_DUR)); if (rv.t >= RV_DUR && !stop && rv.i < rv.slides.length - 1) rvGo(1); }
+    else { const seg = $("#rvSegs").children[rv.i]; seg && seg.style.setProperty("--p", 1); }
+  }
+  function rvFree(){ rvToken++; cancelAnimationFrame(rvRaf); rvRaf = 0; if (rv) rv.A.forEach(freeSlide); rv = null; }
   async function openReview(y){
     const ys = reviewYears(); if (!ys.length) return;
     if (!ys.includes(y)) y = ys[0];
     rvFree(); const my = rvToken, d = yearData(y);
-    rv = {d, slides: reviewSlides(d), urls: []};
+    rv = {d, slides: reviewSlides(d), A: [], busy: [], i: 0, t: 0, m: 0, paused: false, hold: false, tr: null, dirty: true};
     $("#rvYear").innerHTML = ys.map(v => `<option value="${v}">${v} 年度回顧</option>`).join(""); $("#rvYear").value = y;
-    $("#rvTrack").innerHTML = rv.slides.map(() => `<div class="rv-slide"><div class="ph">製作中…</div></div>`).join("");
-    $("#rvDots").innerHTML = rv.slides.map(() => "<i></i>").join("");
-    $("#rvShare").disabled = true;
-    $("#rvOverlay").classList.add("show"); $("#rvTrack").scrollLeft = 0; rvSync();
-    await rvFonts(d);
-    for (let i = 0; i < rv?.slides.length; i++){
-      if (my !== rvToken) return;
-      let b = null; try { b = await drawSlide(rv.slides[i], {amount: true, wm: false}); } catch(err){ console.error(err); }
-      if (my !== rvToken) return;
-      const box = $("#rvTrack").children[i];
-      if (b){ const u = URL.createObjectURL(b); rv.urls.push(u); box.innerHTML = `<img alt="${esc(`${y} 年度回顧：${rv.slides[i].name}`)}" src="${u}">`; }
-      else box.innerHTML = `<div class="ph">這一張沒有做成功</div>`;
-      $("#rvShare").disabled = false;
-    }
+    $("#rvSegs").innerHTML = rv.slides.map(() => "<i></i>").join(""); $("#rvShare").disabled = true; $("#rvLoad").hidden = false; $("#rvPause").hidden = rvCalm();
+    $("#rvOverlay").classList.add("show"); rvSize(); rvSync();
+    const x = $("#rvCanvas").getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 9999, 9999);
+    await rvFonts(d); if (my !== rvToken) return;
+    rvLast = performance.now(); rvRaf = requestAnimationFrame(rvFrame); rvLoad(0);
   }
   function closeReview(){ $("#rvOverlay").classList.remove("show"); rvFree(); }
   $("#rvClose").onclick = closeReview;
-  $("#rvYear").addEventListener("change", e => openReview(e.target.value));
-  $("#rvTrack").addEventListener("scroll", rvSync, {passive: true});
-  window.addEventListener("resize", () => { if (rv) rvSync(); });
+  $("#rvYear").addEventListener("change", e => { openReview(e.target.value); e.target.blur(); });
+  window.addEventListener("resize", () => { if (rv) rvSize(); });
   $("#rvPrev").onclick = () => rvGo(-1); $("#rvNext").onclick = () => rvGo(1);
+  const rvToggle = () => { if (!rv || rvCalm()) return; rv.paused = !rv.paused; rv.dirty = true; rvSync(); };
+  $("#rvPause").onclick = rvToggle;
+  // 點右邊下一張、點左邊上一張、左右滑動換張、按住暫停、往下滑關閉
+  { let sx = 0, sy = 0, at = 0, on = false; const st = $("#rvStage"), up = (e, cancel) => {
+      if (!on) return; on = false; if (rv) rv.hold = false; if (cancel || !rv) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) return rvGo(dx < 0 ? 1 : -1);
+      if (e.pointerType !== "mouse" && dy > 100 && dy > Math.abs(dx) * 1.5) return closeReview();
+      if (Math.hypot(dx, dy) < 12 && performance.now() - at < 400){ const b = st.getBoundingClientRect(); rvGo(e.clientX - b.left < b.width * .32 ? -1 : 1); } };
+    st.addEventListener("pointerdown", e => { if (!e.isPrimary || e.button) return; on = true; sx = e.clientX; sy = e.clientY; at = performance.now(); if (rv) rv.hold = true; });
+    window.addEventListener("pointerup", e => up(e, false)); window.addEventListener("pointercancel", e => up(e, true)); st.addEventListener("contextmenu", e => e.preventDefault()); }
   document.addEventListener("keydown", e => {
     if (!rv || $("#rvShareOverlay").classList.contains("show") || e.target.matches("select")) return;
     if (e.key === "ArrowLeft"){ e.preventDefault(); rvGo(-1); } if (e.key === "ArrowRight"){ e.preventDefault(); rvGo(1); }
+    if (e.key === " " && !e.target.closest("button")){ e.preventDefault(); rvToggle(); }
   });
 
   // ---- 分享回顧：預設不顯示金額 ----
   let rvs = null, rvsToken = 0, rvsBusy = false;       // rvs：{d, slides, at, files}
   $("#rvShare").onclick = () => {
     if (!rv) return;
-    rvs = {d: rv.d, slides: rv.slides, at: rvIndex(), files: []};
+    rvs = {d: rv.d, slides: rv.slides, at: rv.i, files: []};
     $("#rvsAmount").checked = false; $("#rvsWm").checked = !!wmSettings.share;
     $("#rvsOneL").textContent = IS_DESKTOP ? "⬇ 下載這一張" : "📤 分享這一張";
     $("#rvsAllL").textContent = IS_DESKTOP ? `⬇ 下載全部 ${rvs.slides.length} 張` : `📤 分享全部 ${rvs.slides.length} 張`;
@@ -2845,7 +3003,7 @@ p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:14px}.g{d
     const order = [s.at, ...s.slides.keys()].filter((v, i, a) => a.indexOf(v) === i); let done = 0;
     for (const i of order){
       $("#rvsProg").textContent = `準備圖片 ${++done}/${order.length}…`;
-      let b = null; try { b = await drawSlide(s.slides[i], o); } catch(err){ console.error(err); }
+      let b = null; try { b = await drawSlide(s.d, s.slides[i], o); } catch(err){ console.error(err); }
       if (my !== rvsToken || rvs !== s) return;
       if (b) s.files[i] = {name: `${s.d.y}年度回顧_${i + 1}.jpg`, blob: b};
       if (i === s.at){

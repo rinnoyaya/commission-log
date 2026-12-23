@@ -1,6 +1,6 @@
 // 委託紀錄簿：離線快取。只快取 App 本身的檔案，你的紀錄不會經過這裡。
-// 更新 App 時，把下面的版本號改掉（例如 v28），已安裝的人下次打開就會換成新版。
-const VERSION = "v27";
+// 更新 App 時，把下面的版本號改掉（例如 v29），已安裝的人下次打開就會換成新版。
+const VERSION = "v28";
 const PREFIX = "commission-log-";       // 同一個 github.io 底下的小工具共用快取空間，用名字區分才不會互相刪掉
 const CACHE = PREFIX + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
