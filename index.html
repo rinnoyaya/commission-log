@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>委託紀錄簿</title>
-<meta name="theme-color" content="#f6f1e8">
+<meta name="theme-color" content="#f6f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1a17" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="委託紀錄簿">
@@ -13,11 +15,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
-    --paper:#f6f1e8; --card:#fffdf8; --ink:#2b2622; --muted:#7c7168; --line:#e4dacb;
-    --accent:#c2553a; --accent-ink:#fff; --accent-soft:#f6e0d8; --ok:#3d7a5a;
+    --paper:#f6f1e8; --card:#fffdf8; --ink:#2b2622; --muted:#6d6359; --line:#e4dacb;
+    --accent:#b84a30; --accent-ink:#fff; --accent-soft:#f6e0d8; --ok:#3d7a5a;
     --shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.07);
     --radius:14px;
   }
@@ -30,6 +32,12 @@
   html,body{margin:0;background:var(--paper);color:var(--ink);
     font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55}
   button,input,select,textarea{font:inherit;color:inherit}
+  /* 字小於 16px 時，iPhone 點輸入框會自動放大整個畫面 */
+  @media (pointer:coarse),(max-width:900px){input,select,textarea{font-size:16px !important}}
+  button{touch-action:manipulation}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  html.locked{overflow:hidden}
+  .linkish{border:0;background:none;padding:4px 2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:500}
   .wrap{max-width:1080px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
   .lb{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .ready{margin-top:10px;border:1px solid var(--ok);border-radius:12px;padding:12px 14px;background:var(--card)}
@@ -53,10 +61,14 @@
 
   .head-btns{display:flex;gap:8px;flex-wrap:wrap}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
-  .stat .k{color:var(--muted);font-size:12.5px}
-  .stat .v{font-family:"Noto Serif TC",serif;font-weight:900;font-size:22px;margin-top:2px;word-break:break-all}
-  .stat .v small{font-family:"Noto Sans TC",sans-serif;font-weight:500;font-size:12px;color:var(--muted);display:block}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-width:0}
+  .stat:disabled{cursor:default}
+  .stat:not(:disabled):hover{border-color:var(--accent)}
+  .stat .k{color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:6px}
+  .stat .k i{font-style:normal;color:var(--accent);white-space:nowrap}
+  .stat .v{display:block;font-family:"Noto Serif TC",serif;font-weight:900;font-size:22px;margin-top:2px;overflow-wrap:anywhere}
+  .stat .v small{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500;font-size:12px;color:var(--muted);display:block}
+  .fx-notice{margin:-8px 2px 14px;font-size:13.5px;color:var(--muted)}
 
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
@@ -68,20 +80,36 @@
   .gif-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .gif-chip[aria-pressed="true"] span{color:var(--paper);opacity:.75}
   .toolbar input[type=search], .toolbar select{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 12px;min-width:0}
-  .toolbar input[type=search]{flex:1 1 160px}
-  .toolbar .grow{flex:1}
-  .exports{display:flex;gap:6px;flex-wrap:wrap}
+  .toolbar input[type=search]{flex:1 1 130px;order:2}
+  .toolbar select{max-width:150px}
+  .toolbar .seg{order:0}
+  .tb-filters,.tb-tools{display:flex;gap:8px;align-items:center;min-width:0}
+  .tb-filters{order:1}.tb-tools{order:3;margin-left:auto}
+  .toolbar select{text-overflow:ellipsis}
+  .filter-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-6px 2px 12px;font-size:14px;color:var(--muted)}
+  .foot-note{margin:22px 4px 0;font-size:12.5px;color:var(--muted);text-align:center}
+  .nb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .fab{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(60,20,10,.35);z-index:40;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:.18s}
+  .fab.show{opacity:1;transform:none;pointer-events:auto}
+  html.locked .fab{opacity:0;pointer-events:none}
+  .drop-hint{position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:20px;background:color-mix(in srgb,var(--paper) 82%,transparent);display:none;place-items:center;font-size:22px;font-weight:700;z-index:90;pointer-events:none}
+  body.dragging .drop-hint{display:grid}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
-  .thumbs{position:relative;aspect-ratio:4/3;background:var(--accent-soft);cursor:zoom-in;overflow:hidden}
+  .thumbs{border:0;padding:0;width:100%;display:block;position:relative;aspect-ratio:4/3;background:var(--accent-soft);cursor:zoom-in;overflow:hidden}
   .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
   .thumbs .count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px}
+  img.lazy:not([src]){opacity:0}
   img.broken{opacity:0}
-  .thumbs.empty{display:grid;place-items:center;color:var(--muted);font-size:13px;cursor:default}
+  .lost{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:13px;color:var(--muted);padding:6px;line-height:1.4}
+  .lb .lost{color:#fff}
+  .thumbs.empty{display:grid;place-items:center;color:var(--muted);font-size:13px;cursor:pointer;background:var(--paper);line-height:1.7}
+  .thumbs.empty b{color:var(--accent);font-size:14px}
   .card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
   .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .artist{font-weight:700;font-size:16px}
+  .artist{font-weight:700;font-size:16px;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .info{display:flex;flex-direction:column;gap:4px;cursor:pointer;border-radius:8px}
   .artist-label{font-weight:500;color:var(--muted);font-size:14px}
   .amount{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:17px;white-space:nowrap}
   .meta{color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -103,8 +131,8 @@
   .chip:hover,.chip.on{border-color:var(--accent);background:var(--accent-soft)}
   .chip small{color:var(--muted);font-size:12px}
   .chips .none{color:var(--muted);font-size:13px;padding:4px 2px}
-  .title{font-size:14px}
-  .notes{color:var(--muted);font-size:13px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .title{font-size:14px;overflow-wrap:anywhere}
+  .notes{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .card .acts{display:flex;gap:6px;margin-top:auto;padding-top:8px}
   .card .acts .share-btn{margin-left:auto}
   .share-preview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;max-height:46vh;overflow-y:auto;text-align:center;margin-bottom:10px}
@@ -141,29 +169,70 @@
   .move-hint small{display:block;color:var(--muted);font-size:13px}
 
   /* modal */
-  .overlay{position:fixed;inset:0;background:rgba(20,14,10,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow-y:auto;padding:24px 12px}
+  .overlay{overscroll-behavior:contain;position:fixed;inset:0;background:rgba(20,14,10,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow-y:auto;padding:24px 12px}
   .overlay.show{display:flex}
   .modal{background:var(--card);border-radius:18px;width:min(560px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
   .modal h2{font-family:"Noto Serif TC",serif;margin:0 0 14px;font-size:21px}
   .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+  .modal.small{width:min(420px,100%);margin:auto}
+  .stack{display:grid;gap:8px}.stack .btn{justify-content:center;padding:12px 16px}
+  .ins{margin:0;padding-left:22px;line-height:2}
+  /* 表單：標題和「儲存」固定，中間可以捲動，不用捲到最底才能存 */
+  .modal.form{display:flex;flex-direction:column;max-height:calc(100dvh - 48px);padding:0;overflow:hidden}
+  .modal.form h2{padding:18px 20px 12px;margin:0;border-bottom:1px solid var(--line)}
+  .fbody{overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 8px;flex:1 1 auto;min-height:0}
+  .ffoot{padding:10px 20px 14px;border-top:1px solid var(--line);background:var(--card)}
+  .ffoot .err:empty{display:none}
+  .ffoot .err{max-height:30vh;overflow-y:auto;margin-bottom:6px}
+  .ffoot .btn{padding:11px 22px}
+  .field .lab{font-size:13px;color:var(--muted);font-weight:500}
+  input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px;min-width:0;text-align:left}
+  /* 詳情、統計 */
+  .d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .d-head h2{overflow-wrap:anywhere;margin-bottom:6px}
+  .xbtn{flex:none;width:40px;height:40px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:18px;color:var(--muted)}
+  .xbtn:hover{background:var(--accent-soft)}
+  .d-amt{margin:0 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .d-amt b{font-family:"Noto Serif TC",serif;font-weight:900;font-size:26px;color:var(--accent)}
+  .d-meta{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+  .d-meta div{display:contents}.d-meta dt{color:var(--muted);align-self:center}.d-meta dd{margin:0;overflow-wrap:anywhere;min-height:32px;display:flex;align-items:center}
+  .d-notes{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .d-notes a{color:var(--accent)}
+  .previews.big{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:0 0 14px}
+  .previews.big .pv{padding:0;cursor:zoom-in}
+  .d-acts{display:flex;gap:8px;flex-wrap:wrap}.d-acts .danger{margin-left:auto}
+  .seg.full{display:flex;margin-bottom:12px}.seg.full button{flex:1;padding:10px 6px}
+  .st-sum{margin:0 2px 4px}.st-hint{margin:0 2px 10px;color:var(--muted);font-size:13px}.st-hint:empty{display:none}
+  .st-rows{display:grid;gap:4px}
+  .st-row{border:0;background:none;text-align:left;width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 8px;border-radius:10px}
+  button.st-row{cursor:pointer}button.st-row:hover{background:var(--accent-soft)}
+  .st-k{overflow-wrap:anywhere}.st-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .st-v small{font-weight:400;color:var(--muted);margin-left:8px;display:inline-block;min-width:3.2em;text-align:right}
+  .st-bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+  .st-bar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
   .field label{font-size:13px;color:var(--muted);font-weight:500}
   .field input,.field textarea,.field select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 11px;width:100%}
   .field textarea{min-height:70px;resize:vertical}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .amt{display:grid;grid-template-columns:1fr 92px;gap:6px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+  .amt{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:6px}
   .req{color:var(--accent)}
-  .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;font-size:14px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;font-size:14px;background:transparent;display:grid;gap:2px;width:100%}
+  .drop b{color:var(--accent);font-size:16px}.pc-only{display:none}
+  @media (hover:hover) and (pointer:fine){.pc-only{display:block}}
   .gifbadge{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:6px;pointer-events:none}
   .pv .gifbadge{left:4px;top:4px;font-size:10px;padding:1px 5px}
   .gif-tip{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.5}
   .drop.over{border-color:var(--accent);background:var(--accent-soft)}
-  .previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+  .previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
   .pv{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
   .pv img{width:100%;height:100%;object-fit:cover}
-  .pv .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1;font-size:14px}
+  .pv .cover{position:absolute;left:0;right:0;bottom:0;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:5px 2px;cursor:pointer;text-align:center}
+  .pv .cover.on{background:var(--accent)}
+  .gif-tip summary{cursor:pointer;padding:4px 0}
+  .pv .x{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1;font-size:14px}
   .pv.loading{display:grid;place-items:center;font-size:12px;color:var(--muted)}
   .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-  .err{color:var(--accent);font-size:13px;min-height:1em}
+  .err{color:var(--accent);font-size:14px;min-height:1em}
 
   .exp-sub{color:var(--muted);margin:-6px 0 14px;font-size:14px}
   .opts{display:grid;gap:8px}
@@ -190,9 +259,37 @@
   .lb .bar{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:10px 14px;gap:10px}
   .lb button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer}
 
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:70;pointer-events:none;font-size:14px;max-width:90vw;text-align:center}
+  .toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 4px 6px 14px;margin:-6px 0;cursor:pointer}
+  .toast.show.has-act{pointer-events:auto}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:70;pointer-events:none;font-size:14px;max-width:90vw;text-align:center}
+  html.locked .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px)}
+  html.locked .toast.show{transform:translateX(-50%) translateY(0)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  @media (max-width:520px){ .two{grid-template-columns:1fr} .wrap{padding-top:20px} }
+  @media (max-width:640px){
+    .wrap{padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+    header.top{align-items:center;margin-bottom:14px;gap:10px}
+    .has-records .sub{display:none}
+    h1{font-size:25px;letter-spacing:.02em}h1 .author{font-size:13px;margin-left:8px;letter-spacing:.02em}
+    .stats{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .stat{padding:9px 12px}.stat .v{font-size:19px;margin-top:0}
+    .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px}
+    .toolbar input[type=search]{order:0;width:100%;padding:9px 14px}
+    .toolbar .seg{display:flex;order:1}.seg button{flex:1;padding:10px 4px;font-size:14px}
+    .tb-filters{order:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+    .toolbar select{max-width:none;width:100%;padding:8px 10px}
+    .gif-chip{padding:10px 12px}
+    .tb-tools{order:3;margin:0;display:grid;grid-template-columns:auto 1fr 1fr}
+    .btn.sm{min-height:42px;padding:8px 13px;font-size:14px;justify-content:center}
+    .grid{grid-template-columns:minmax(0,1fr)}
+    #formOverlay{padding:0;align-items:stretch}
+    .modal.form{width:100%;max-height:none;height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top)}
+    .ffoot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+    .ffoot .foot .btn{flex:1;justify-content:center}.ffoot .foot #saveBtn{flex:2}
+    .d-acts{display:grid;grid-template-columns:1fr 1fr}.d-acts .btn{justify-content:center;min-height:46px;padding:9px 8px}.d-acts .danger{margin:0}
+    .overlay.sheet .modal{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+  }
+  @media (max-width:520px){ .two{grid-template-columns:1fr;gap:0} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;scroll-behavior:auto !important} }
 </style>
 </head>
 <body>
@@ -208,70 +305,109 @@
     </div>
   </header>
 
-  <p class="local-note" id="localNote">🔒 你的紀錄和插圖只存在<b>這台裝置的瀏覽器</b>裡，不會上傳到任何地方，別人也看不到。<br>刪除 App 圖示、清除瀏覽器資料（Safari／Chrome）或換手機前，請先按「💾 備份／還原」下載備份檔。</p>
+  <p class="notice" id="inApp" hidden></p>
+  <p class="local-note" id="localNote">🔒 你的紀錄和插圖只存在<b>這台裝置</b>裡，不會上傳到任何地方，別人也看不到。</p>
   <div id="notice"></div>
 
-  <section class="stats" id="stats"></section>
+  <section class="stats" id="stats" aria-label="統計"></section>
+  <p class="fx-notice" id="fxNotice" hidden><span></span> <button type="button" class="linkish" data-open-fx>設定匯率</button></p>
 
   <section class="toolbar">
+    <input type="search" id="search" placeholder="搜尋繪師、標題、備註…" aria-label="搜尋" enterkeyhint="search">
     <div class="seg" id="sortSeg" role="group" aria-label="排序">
       <button data-sort="date-desc" class="on">最新</button>
       <button data-sort="date-asc">最舊</button>
       <button data-sort="amt-desc">金額高</button>
       <button data-sort="amt-asc">金額低</button>
     </div>
-    <button type="button" class="gif-chip" id="gifOnly" aria-pressed="false" title="只看有 GIF 動圖的委託">🎞️ GIF <span id="gifCount"></span></button>
-    <select id="artistFilter" aria-label="篩選繪師"><option value="">所有繪師</option></select>
-    <input type="search" id="search" placeholder="搜尋繪師、標題、備註…">
-    <button class="btn sm" id="fxBtn" type="button">💱 匯率</button>
-    <button class="btn sm" id="backupBtn" type="button">💾 備份／還原</button>
-    <button class="btn sm primary" id="exportBtn">⬇ 匯出清單</button>
+    <div class="tb-filters">
+      <select id="artistFilter" aria-label="篩選繪師"><option value="">所有繪師</option></select>
+      <select id="yearFilter" aria-label="篩選年份"><option value="">全部年份</option></select>
+      <button type="button" class="gif-chip" id="gifOnly" aria-pressed="false" title="只看有 GIF 動圖的委託">🎞️ GIF <span id="gifCount"></span></button>
+    </div>
+    <div class="tb-tools">
+      <button class="btn sm" id="fxBtn" type="button">💱 匯率</button>
+      <button class="btn sm" id="backupBtn" type="button">💾 備份／還原</button>
+      <button class="btn sm primary" id="exportBtn" type="button">⬇ 匯出清單</button>
+    </div>
   </section>
+  <div class="filter-bar" id="filterBar" hidden><span id="filterText"></span><button type="button" class="linkish" id="clearFilter">✕ 清除篩選</button></div>
 
   <section id="list"></section>
+  <p class="foot-note" id="footNote" hidden>🔒 紀錄和插圖只存在這台裝置，不會上傳。刪除 App 圖示、清除瀏覽器資料或換手機前，請先按「💾 備份／還原」下載備份檔。</p>
+</div>
+<button type="button" class="fab" id="fab" aria-label="新增委託">＋</button>
+<div class="drop-hint" aria-hidden="true">放開就會加進委託</div>
+
+<!-- 詳情 -->
+<div class="overlay sheet" id="detailOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="d-head"><h2 id="dTitle"></h2><button type="button" class="xbtn" id="dClose" aria-label="關閉">✕</button></div>
+    <p class="d-amt"><b id="dAmount"></b><span id="dTwd"></span></p>
+    <dl class="d-meta" id="dMeta"></dl>
+    <div class="d-notes" id="dNotes"></div>
+    <div class="previews big" id="dImgs"></div>
+    <div class="d-acts">
+      <button type="button" class="btn primary" id="dEdit">編輯</button>
+      <button type="button" class="btn" id="dShare">↗ 分享</button>
+      <button type="button" class="btn" id="dAgain">＋ 同一位再記一筆</button>
+      <button type="button" class="btn danger" id="dDel">刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 花費統計 -->
+<div class="overlay sheet" id="statsOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="花費明細">
+    <div class="d-head"><h2>花費明細</h2><button type="button" class="xbtn" id="stClose" aria-label="關閉">✕</button></div>
+    <div class="seg full" id="stTabs"><button type="button" data-tab="year">依年份</button><button type="button" data-tab="month">依月份</button><button type="button" data-tab="artist">依繪師</button></div>
+    <p class="st-sum" id="stSum"></p>
+    <p class="st-hint" id="stHint"></p>
+    <div class="st-rows" id="stRows"></div>
+  </div>
 </div>
 
 <!-- 新增/編輯 -->
 <div class="overlay" id="formOverlay">
-  <form class="modal" id="form" autocomplete="off">
+  <form class="modal form" id="form" autocomplete="off" novalidate role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <h2 id="formTitle">新增委託</h2>
+    <div class="fbody">
     <div class="two">
-      <div class="field"><label>委託日期 <span class="req">*</span></label><input type="date" id="fDate" required></div>
-      <div class="field"><label>委託金額 <span class="req">*</span></label>
+      <div class="field"><label for="fDate">委託日期 <span class="req">*</span></label><input type="date" id="fDate"></div>
+      <div class="field"><label for="fAmount">委託金額 <span class="req">*</span></label>
         <div class="amt">
-          <input type="number" id="fAmount" min="0" step="any" inputmode="decimal" required placeholder="0">
-          <select id="fCurrency"><option>TWD</option><option>JPY</option><option>USD</option><option>CNY</option><option>KRW</option><option>EUR</option><option>其他</option></select>
+          <input type="text" id="fAmount" inputmode="decimal" placeholder="例如 3500">
+          <select id="fCurrency" aria-label="幣別"></select>
         </div>
       </div>
     </div>
-    <div class="field" id="twdField" hidden><label>實付台幣（選填）</label>
-      <input type="number" id="fTwd" min="0" step="any" inputmode="decimal">
+    <div class="field" id="twdField" hidden><label for="fTwd">實付台幣（選填）</label>
+      <input type="text" id="fTwd" inputmode="decimal">
       <small id="twdHint"></small>
     </div>
-    <div class="field"><label>繪師</label>
+    <div class="field"><label for="fArtist">繪師</label>
       <div class="artist-row">
         <input id="fArtist" placeholder="留空會顯示「不公開」" autocomplete="off">
         <button type="button" class="btn sm" id="artistPick" aria-expanded="false">📋 選擇繪師</button>
       </div>
-      <datalist id="artistList"></datalist>
-      <div class="artist-panel" id="artistPanel" hidden>
-        <input type="search" id="artistSearch" placeholder="搜尋曾合作的繪師…" autocomplete="off">
-        <div class="chips" id="artistChips"></div>
-      </div>
+      <div class="artist-panel" id="artistPanel" hidden><div class="chips" id="artistChips"></div></div>
     </div>
-    <div class="field"><label>委託標題／內容</label><input id="fTitle" placeholder="例如：半身立繪、頭像、Q版…"></div>
-    <div class="field"><label>備註</label><textarea id="fNotes" placeholder="平台、交稿日、用途授權…"></textarea></div>
+    <div class="field"><label for="fTitle">委託標題／內容</label><input id="fTitle" placeholder="例如：半身立繪、頭像、Q版…"></div>
     <div class="field">
-      <label>完成插圖（可多張）</label>
-      <div class="drop" id="drop">點此選擇圖片，或把圖片拖曳到這裡</div>
-      <small class="gif-tip">GIF 動圖會保留動畫。成功時圖片左上角會出現「GIF」標籤。<br>・沒出現標籤：手機在上傳前把它轉成了靜態圖。iPhone 請改點「選擇檔案」從「檔案」App 選；Android 請改從「檔案」或「瀏覽」選，不要從「相簿／相片」選。<br>・有標籤但還是不會動：iPhone 請到「設定」→「輔助使用」→「動態」，打開自動播放動畫影像的選項。</small>
+      <span class="lab">完成插圖（可多張，之後再補也可以）</span>
+      <button type="button" class="drop" id="drop"><b>＋ 選擇圖片</b><span class="pc-only">也可以把圖片拖進來，或直接貼上</span></button>
       <input type="file" id="fFiles" accept="image/*" multiple hidden>
       <div class="previews" id="previews"></div>
+      <details class="gif-tip"><summary>GIF 動圖不會動？</summary>成功時圖片左上角會出現「GIF」標籤。<br>・沒出現標籤：手機在上傳前把它轉成了靜態圖。iPhone 請改點「選擇檔案」從「檔案」App 選；Android 請改從「檔案」或「瀏覽」選，不要從「相簿／相片」選。<br>・有標籤但還是不會動：iPhone 請到「設定」→「輔助使用」→「動態」，打開自動播放動畫影像的選項。</details>
     </div>
-    <div class="err" id="formErr"></div>
-    <div class="foot">
-      <button type="button" class="btn" id="cancelBtn">取消</button>
-      <button type="submit" class="btn primary" id="saveBtn">儲存</button>
+    <div class="field"><label for="fNotes">備註</label><textarea id="fNotes" placeholder="平台、交稿日、用途授權…"></textarea></div>
+    </div>
+    <div class="ffoot">
+      <div class="err" id="formErr" role="alert"></div>
+      <div class="foot">
+        <button type="button" class="btn" id="cancelBtn">取消</button>
+        <button type="submit" class="btn primary" id="saveBtn">儲存</button>
+      </div>
     </div>
   </form>
 </div>
@@ -320,14 +456,38 @@
   </div>
 </div>
 
+<!-- 還沒儲存 -->
+<div class="overlay" id="leaveOverlay">
+  <div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="leaveT">
+    <h2 id="leaveT">還沒儲存，要離開嗎？</h2>
+    <p style="margin:0 0 16px;color:var(--muted)">離開的話，剛剛填的內容和加進來的圖片都不會留下來。</p>
+    <div class="stack">
+      <button class="btn primary" id="leaveSave" type="button">儲存</button>
+      <button class="btn" id="leaveStay" type="button">繼續編輯</button>
+      <button class="btn danger" id="leaveDrop" type="button">不儲存，離開</button>
+    </div>
+  </div>
+</div>
+
+<!-- 加到主畫面（iPhone） -->
+<div class="overlay" id="installOverlay">
+  <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="insT">
+    <h2 id="insT">加到 iPhone 主畫面</h2>
+    <p style="margin:0 0 10px">加到主畫面之後，打開就像 App 一樣，資料也比較不會被 Safari 自動清掉。</p>
+    <ol class="ins"><li>用 <b>Safari</b> 打開這個網頁</li><li>按「<b>分享</b>」按鈕（方框加向上箭頭）</li><li>往下滑，選「<b>加入主畫面</b>」→「<b>新增</b>」</li></ol>
+    <p class="notice" id="insData" hidden style="margin:12px 0 0">⚠️ 主畫面的 App 和 Safari 的資料是分開的。你在這裡已經有紀錄了，請<b>先下載備份</b>，加到主畫面後再從新的 App 還原。<span class="nb"><button class="btn sm primary" id="insBackup" type="button">先去備份</button></span></p>
+    <div class="foot" style="margin-top:14px"><button class="btn" id="insClose" type="button">知道了</button></div>
+  </div>
+</div>
+
 <!-- 確認刪除 -->
 <div class="overlay" id="confirmOverlay">
-  <div class="modal">
+  <div class="modal small" role="alertdialog" aria-modal="true">
     <h2>刪除這筆委託？</h2>
     <p id="confirmText" style="margin:0 0 16px;color:var(--muted)"></p>
     <div class="foot">
-      <button class="btn" id="confirmNo">取消</button>
-      <button class="btn primary" id="confirmYes">刪除</button>
+      <button class="btn" id="confirmNo" type="button">取消</button>
+      <button class="btn primary" id="confirmYes" type="button">刪除</button>
     </div>
   </div>
 </div>
@@ -335,7 +495,7 @@
 <!-- 看圖 -->
 <div class="lb" id="lb">
   <div class="bar"><span id="lbCap"></span><button id="lbClose">關閉 ✕</button></div>
-  <div class="stage"><img id="lbImg" alt=""></div>
+  <div class="stage"><img id="lbImg" alt="插圖"></div>
   <div class="bar"><button id="lbPrev">‹ 上一張</button><span id="lbIdx"></span><button id="lbNext">下一張 ›</button></div>
 </div>
 
@@ -407,58 +567,143 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  // 圖片網址：優先用平台回傳的網址（依目前檢視而正確），否則用 /_blob/<id>
-  const urlMap = new Map();      // id -> 可顯示的網址
-  const blobUrl = (id) => urlMap.get(id) || ("/_blob/" + id);
-  const retried = new Set();
-  // 讀取一張插圖的原始檔（本機版會改成直接從裝置儲存讀取）
-  let readImage = async (id) => {
-    for (const u of [urlMap.get(id), "/_blob/" + id].filter(Boolean)){
-      try { const r = await fetch(u, {credentials: "include"}); if (r.ok){ const b = await r.blob(); if (b.size) return b; } } catch(_){}
-    }
-    throw new Error("read");
-  };
-  // 圖片載入失敗時：改用 fetch 取回後轉成 blob: 網址再顯示
-  document.addEventListener("error", async (e) => {
-    const img = e.target;
-    if (!(img instanceof HTMLImageElement) || !img.dataset.asset) return;
-    const id = img.dataset.asset;
-    if (retried.has(id)) { img.classList.add("broken"); return; }
-    retried.add(id);
-    const candidates = [urlMap.get(id), "/_blob/" + id].filter(Boolean);
-    for (const u of candidates){
+  // ---------- 圖片載入 ----------
+  // 清單只載入「縮圖」，而且捲到附近才載入；原圖只在放大、匯出、分享時才讀，紀錄再多打開也很快
+  const imgKeys = new Set();     // 裝置裡目前真的存在的插圖 id
+  const thumbUrls = new Map();   // id -> {url, w, h}
+  const thumbJobs = new Map();
+  const fullUrls = new Map();    // id -> 原圖網址（只保留最近用到的幾張）
+  const fullJobs = new Map();
+  const memImg = new Map();      // id -> Blob（裝置不允許存檔時的暫存）
+  let readImage = async () => { throw new Error("read"); };   // 啟動時換成從裝置讀取
+
+  let thumbRunning = 0; const thumbQueue = [];
+  function limited(fn){          // 同時最多處理 3 張，手機才不會記憶體不足
+    return new Promise((res, rej) => {
+      const run = async () => { thumbRunning++; try { res(await fn()); } catch(e){ rej(e); } finally { thumbRunning--; const n = thumbQueue.shift(); if (n) n(); } };
+      thumbRunning < 3 ? run() : thumbQueue.push(run);
+    });
+  }
+  // 縮圖存在另一個資料庫，壞掉或被清掉都能從原圖重做，不影響紀錄
+  let thumbDbJob = null;
+  function thumbDb(){
+    if (!thumbDbJob) thumbDbJob = new Promise((res) => {
       try {
-        const r = await fetch(u, {credentials: "include"});
-        if (!r.ok) continue;
-        const b = await r.blob();
-        if (!b.size) continue;
-        const obj = URL.createObjectURL(b);
-        urlMap.set(id, obj);
-        document.querySelectorAll(`img[data-asset="${id}"]`).forEach(el => { el.classList.remove("broken"); el.src = obj; });
-        return;
-      } catch(_){}
+        const q = indexedDB.open("commission-log-thumbs", 1);
+        q.onupgradeneeded = () => q.result.createObjectStore("t");
+        q.onsuccess = () => { const d = q.result; d.onclose = d.onversionchange = () => { try { d.close(); } catch(_){} thumbDbJob = null; }; res(d); };
+        q.onerror = q.onblocked = () => res(null);
+      } catch(_){ res(null); }
+      setTimeout(() => res(null), 3000);
+    });
+    return thumbDbJob;
+  }
+  async function thumbStore(mode, fn){
+    const d = await thumbDb(); if (!d) return undefined;
+    return new Promise((res) => {
+      try { const t = d.transaction("t", mode), r = fn(t.objectStore("t")); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(undefined); }
+      catch(_){ thumbDbJob = null; res(undefined); }
+    });
+  }
+  async function makeThumb(blob){
+    const im = await loadBitmap(blob), w = im.naturalWidth || im.width || 1, h = im.naturalHeight || im.height || 1;
+    const s = Math.min(1, Math.max(960 / w, 720 / h));      // 夠大，手機高解析螢幕看卡片也不會糊
+    if (s === 1 && blob.size <= 350 * 1024) return {orig: 1, w, h};
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fffdf8"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.86)); c.width = c.height = 0;
+    if (!b) return {orig: 1, w, h};
+    return {buf: await b.arrayBuffer(), w, h};
+  }
+  function getThumb(id){
+    if (thumbUrls.has(id)) return Promise.resolve(thumbUrls.get(id));
+    if (!thumbJobs.has(id)) thumbJobs.set(id, limited(async () => {
+      let v = await thumbStore("readonly", s => s.get(id));
+      let blob = null;
+      if (!v || !v.w){ blob = await readImage(id); v = await makeThumb(blob); thumbStore("readwrite", s => s.put(v, id)); }
+      if (v.orig) blob = blob || await readImage(id); else blob = new Blob([v.buf], {type: "image/jpeg"});
+      const o = {url: URL.createObjectURL(blob), w: v.w, h: v.h}; thumbUrls.set(id, o); return o;
+    }).finally(() => thumbJobs.delete(id)));
+    return thumbJobs.get(id);
+  }
+  function getFull(id){
+    if (fullUrls.has(id)){ const u = fullUrls.get(id); fullUrls.delete(id); fullUrls.set(id, u); return Promise.resolve(u); }
+    if (!fullJobs.has(id)) fullJobs.set(id, (async () => {
+      const u = URL.createObjectURL(await readImage(id)); fullUrls.set(id, u);
+      if (fullUrls.size > 24){
+        const used = new Set([...document.images].map(x => x.getAttribute("src")));
+        for (const [k, v] of fullUrls){ if (fullUrls.size <= 24) break; if (k !== id && !used.has(v)){ URL.revokeObjectURL(v); fullUrls.delete(k); } }
+      }
+      return u;
+    })().finally(() => fullJobs.delete(id)));
+    return fullJobs.get(id);
+  }
+  function forgetImage(id){
+    const t = thumbUrls.get(id); if (t){ URL.revokeObjectURL(t.url); thumbUrls.delete(id); }
+    const f = fullUrls.get(id); if (f){ URL.revokeObjectURL(f); fullUrls.delete(id); }
+    imgKeys.delete(id); thumbStore("readwrite", s => s.delete(id));
+  }
+  // live=true：GIF 動圖，看得到時播放原檔，捲走後換回靜態縮圖省記憶體
+  function imgTag(id, {alt = "", live = false} = {}){
+    const t = thumbUrls.get(id), src = live && fullUrls.get(id) || t && t.url;
+    return `<img class="lazy" data-asset="${esc(id)}"${live ? ' data-live="1"' : ""}${src ? ` src="${src}"` : ""} alt="${esc(alt)}">`;
+  }
+  async function showImg(img){
+    const id = img.dataset.asset;
+    try {
+      const url = img.dataset.live ? await getFull(id) : (await getThumb(id)).url;
+      if (img.dataset.asset === id && (!img.dataset.live || img.dataset.seen)) { if (img.getAttribute("src") !== url) img.src = url; }
+    } catch(_){ markBroken(img); }
+  }
+  function markBroken(img){
+    img.classList.add("broken");
+    const box = img.parentElement;
+    if (box && !box.querySelector(".lost")) box.insertAdjacentHTML("beforeend", `<span class="lost">讀不到這張圖<br><small>可以用備份檔補回來</small></span>`);
+  }
+  const imgIO = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+    for (const e of es){
+      const img = e.target;
+      if (e.isIntersecting){ img.dataset.seen = "1"; showImg(img); if (!img.dataset.live) imgIO.unobserve(img); }
+      else if (img.dataset.live && img.dataset.seen){ delete img.dataset.seen; const t = thumbUrls.get(img.dataset.asset); if (t) img.src = t.url; else getThumb(img.dataset.asset).then(o => { if (!img.dataset.seen) img.src = o.url; }).catch(() => {}); }
     }
-    document.querySelectorAll(`img[data-asset="${id}"]`).forEach(el => el.classList.add("broken"));
-  }, true);
+  }, {rootMargin: "500px 0px"}) : null;
+  function hydrate(root){
+    root.querySelectorAll("img.lazy").forEach(img => { if (imgIO) imgIO.observe(img); else { img.dataset.seen = "1"; showImg(img); } });
+  }
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 
   let db = null, assets = null, downloads = null, col = null;
   let records = [];          // {id, ...data}
   let loaded = false;
+  let memOnly = false;       // 瀏覽器不允許存檔（例如無痕模式）
+  let dbError = false;       // 有資料但這次打不開
+  let bulk = 0;              // 大量寫入時先不重畫，最後一次畫好
   let canWrite = false;
   let sortKey = "date-desc";
-  try { const s = localStorage.getItem("commission.sort"); if (s) sortKey = s; } catch(e){}
+  try { const s = localStorage.getItem("commission.sort"); if (["date-desc","date-asc","amt-desc","amt-asc"].includes(s)) sortKey = s; } catch(e){}
 
-  function toast(msg, ms = 2600){
-    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  // act：可以在提示裡放一個按鈕，例如「復原」
+  function toast(msg, ms = 2600, act = null){
+    const t = $("#toast"); t.textContent = msg; t.classList.toggle("has-act", !!act);
+    if (act){
+      const b = document.createElement("button"); b.type = "button"; b.textContent = act.label;
+      b.onclick = () => { t.classList.remove("show"); act.fn(); }; t.appendChild(b);
+    }
+    t.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
   }
+  // 金額輸入：接受 1,200、１２００、NT$1200、1200元；看不懂就回傳 NaN
+  function parseAmt(v){
+    const t = String(v ?? "").normalize("NFKC").replace(/[,\s，、]/g, "").replace(/^(NT\$?|US\$|CN¥|[¥₩€$])/i, "").replace(/(元|円|塊|TWD|JPY|USD|CNY|KRW|EUR)$/i, "");
+    return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+  }
+  const isFull = (e) => e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === "quota_exceeded");
   function setNotice(html){ $("#notice").innerHTML = html ? `<div class="notice">${html}</div>` : ""; }
 
   function fmtAmount(n, cur){
@@ -501,14 +746,13 @@
 
   // ---------- 檢視 ----------
   // ---- GIF 動圖分類 ----
-  let gifOnly = false;
-  try { gifOnly = localStorage.getItem("commission.gifOnly") === "1"; } catch(_){}
+  let gifOnly = false;           // 不記住：下次打開一定看得到全部的紀錄
   const hasGifs = (r) => (r.gifs || []).some(id => (r.images || []).includes(id));
   // 舊紀錄（還沒有 GIF 標記的）在背景檢查一次，找到 GIF 就補上標記
   const gifScanned = new Set(); let gifScanRunning = false;
   async function scanGifs(){
     if (gifScanRunning) return; gifScanRunning = true;
-    let changed = false;
+    let changed = false; bulk++;
     try {
       for (const r of records.slice()){
         if (r.gifs !== undefined || gifScanned.has(r.id)) continue;
@@ -526,13 +770,14 @@
         if (canWrite && col){ const {id, ...data} = cur; try { await col.doc(String(id)).set({...data, gifs: found}); } catch(_){ cur.gifs = found; } }
         else cur.gifs = found;
       }
-    } finally { gifScanRunning = false; if (changed) render(); }
+    } finally { gifScanRunning = false; bulk--; if (changed) render(); }
   }
   function visibleRecords(){
     const q = $("#search").value.trim().toLowerCase();
-    const a = $("#artistFilter").value;
+    const a = $("#artistFilter").value, yr = $("#yearFilter").value;
     let rs = records.filter(r => {
       if (a && r.artist !== a) return false;
+      if (yr && String(r.date).slice(0, 4) !== yr) return false;
       if (gifOnly && !hasGifs(r)) return false;
       if (!q) return true;
       return [r.artist, r.title, r.notes].some(x => String(x||"").toLowerCase().includes(q));
@@ -553,41 +798,57 @@
   function renderStats(rs){
     const totals = {};
     rs.forEach(r => { const c = r.currency || "TWD"; totals[c] = (totals[c]||0) + (Number(r.amount)||0); });
-    const artists = new Set(rs.map(r => r.artist)).size;
+    const artists = new Set(rs.map(r => r.artist).filter(a => a && a !== "不公開")).size;
     const imgs = rs.reduce((n,r) => n + (r.images||[]).length, 0);
     const {sum, missing} = twdTotals(rs);
     const curs = Object.keys(totals);
     const breakdown = curs.length > 1 || (curs.length === 1 && curs[0] !== "TWD")
       ? Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([c,v]) => fmtAmount(v,c)).join("・") : "";
     const totalStr = rs.length
-      ? fmtTWD(sum) + (breakdown || missing ? `<small>${breakdown ? esc(breakdown) : ""}${missing ? `${breakdown ? "<br>" : ""}⚠️ ${missing} 筆未換算，未計入 <a href="#" class="fx-link" data-open-fx>設定匯率</a>` : ""}</small>` : "")
+      ? fmtTWD(sum) + (breakdown ? `<small>${breakdown ? esc(breakdown) : ""}</small>` : "")
       : "—";
     const top = rs.filter(r => twdOf(r) !== null).reduce((m,r) => !m || twdOf(r) > twdOf(m) ? r : m, null);
-    $("#stats").innerHTML = `
-      <div class="stat"><div class="k">委託筆數</div><div class="v">${rs.length}</div></div>
-      <div class="stat"><div class="k">累計金額（台幣）</div><div class="v">${totalStr}</div></div>
-      <div class="stat"><div class="k">合作繪師</div><div class="v">${artists} <small>位・共 ${imgs} 張插圖</small></div></div>
-      <div class="stat"><div class="k">單筆最高</div><div class="v">${top ? fmtTWD(twdOf(top)) + `<small>${isTWD(top) ? "" : esc(fmtAmount(top.amount, top.currency)) + "・"}${esc(top.artist)}・${esc(top.date)}</small>` : "—"}</div></div>`;
+    $("#fxNotice").hidden = !missing;
+    $("#fxNotice span").textContent = `有 ${missing} 筆外幣還沒換算成台幣，沒有算進合計。`;
+    // 點一下可以看明細
+    const tile = (go, k, v, more) => `<button type="button" class="stat" ${rs.length ? `data-stat="${go}"` : "disabled"}><span class="k">${k}${rs.length ? `<i>${more} ›</i>` : ""}</span><span class="v">${v}</span></button>`;
+    $("#stats").innerHTML =
+      tile("month", "委託筆數", `${rs.length}`, "每月")
+      + tile("year", "累計金額（台幣）", totalStr, "明細")
+      + tile("artist", "合作繪師", `${artists} <small>位・共 ${imgs} 張插圖</small>`, "排行")
+      + tile("top", "單筆最高", top ? fmtTWD(twdOf(top)) + `<small>${isTWD(top) ? "" : esc(fmtAmount(top.amount, top.currency)) + "・"}${esc(top.artist)}・${esc(top.date)}</small>` : "—", "打開");
+    topRec = top;
   }
+  let topRec = null;
 
   function renderArtists(){
     const names = [...new Set(records.map(r => r.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
     const sel = $("#artistFilter"), cur = sel.value;
-    sel.innerHTML = `<option value="">所有繪師（${names.length}）</option>` + names.map(n => `<option ${n===cur?"selected":""}>${esc(n)}</option>`).join("");
-    if (cur && !names.includes(cur)) sel.value = "";
-    $("#artistList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+    sel.innerHTML = `<option value="">所有繪師</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sel.value = names.includes(cur) ? cur : "";
+    const years = [...new Set(records.map(r => String(r.date).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+    const ys = $("#yearFilter"), cy = ys.value;
+    ys.innerHTML = `<option value="">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join("");
+    ys.value = years.includes(cy) ? cy : "";
   }
+  const filtersOn = () => !!($("#search").value.trim() || $("#artistFilter").value || $("#yearFilter").value || gifOnly);
+  function clearFilters(){ $("#search").value = ""; $("#artistFilter").value = ""; $("#yearFilter").value = ""; gifOnly = false; render(); }
 
   function render(){
     const gc = records.filter(hasGifs).length;
     $("#gifOnly").setAttribute("aria-pressed", gifOnly ? "true" : "false");
     $("#gifCount").textContent = `(${gc})`;
     if (loaded && !gifScanRunning && records.some(r => r.gifs === undefined && !gifScanned.has(r.id))) setTimeout(scanGifs, 300);
-    document.querySelectorAll("#sortSeg button").forEach(b => b.classList.toggle("on", b.dataset.sort === sortKey));
+    document.querySelectorAll("#sortSeg button").forEach(b => { const on = b.dataset.sort === sortKey; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     renderArtists();
     const rs = visibleRecords();
     renderStats(rs);
     const list = $("#list");
+    $("#filterBar").hidden = !(loaded && records.length && filtersOn());
+    $("#filterText").textContent = `篩選中：顯示 ${rs.length}／${records.length} 筆`;
+    $("#localNote").hidden = !memOnly && records.length > 0; $("#footNote").hidden = !records.length;
+    document.body.classList.toggle("has-records", records.length > 0);
+    if (dbError){ list.innerHTML = `<div class="empty-state"><b>暫時讀不到你的紀錄</b>資料還在這台裝置裡，只是瀏覽器這次沒有打開成功。<br>請把 App 完全關掉再重新打開，或按下面的按鈕。<br><button class="btn primary" type="button" style="margin-top:14px" onclick="location.reload()">重新載入</button></div>`; return; }
     if (!loaded){ list.innerHTML = `<div class="empty-state"><b>讀取中…</b></div>`; return; }
     if (!records.length){
       list.innerHTML = `<div class="empty-state"><b>還沒有任何委託紀錄</b>${canWrite ? "按右上角「＋ 新增委託」記下第一筆吧。" : ""}${canWrite ? `<div class="move-hint"><b>📦 從舊網址搬過來的嗎？</b><br>用在舊版下載的備份檔，就能把紀錄和插圖全部搬過來。<button class="btn primary" id="mvRestore" type="button">📂 用備份檔把資料搬過來</button><small>選「委託紀錄_備份_日期.zip」，有好幾個就全部選起來，再按「開始還原」。<br>iPhone 找不到檔案的話，在選檔案的畫面按「瀏覽」，或搜尋「委託紀錄_備份」。</small></div>` : ""}</div>`;
@@ -596,25 +857,29 @@
     if (!rs.length){
       list.innerHTML = gifOnly && !records.some(hasGifs)
         ? `<div class="empty-state"><b>還沒有含 GIF 動圖的委託</b>上傳 GIF 動圖後，那筆委託就會自動出現在這裡。${gifScanRunning ? "<br>（正在檢查舊紀錄裡的 GIF…）" : ""}</div>`
-        : `<div class="empty-state"><b>找不到符合的紀錄</b>試試其他關鍵字或繪師${gifOnly ? "，或關掉「🎞️ GIF」篩選" : ""}。</div>`;
+        : `<div class="empty-state"><b>找不到符合的紀錄</b>換個關鍵字，或清除篩選看全部。<br><button class="btn" type="button" data-clear-filter style="margin-top:14px">清除篩選</button></div>`;
       return;
     }
     list.innerHTML = `<div class="grid">${rs.map(r => {
       const imgs = r.images || [];
       // 只看 GIF 時，封面改用這筆的第一張 GIF
       const ti = gifOnly ? Math.max(0, imgs.findIndex(id => (r.gifs || []).includes(id))) : 0;
+      const live = (r.gifs || []).includes(imgs[ti]);
       const thumb = imgs.length
-        ? `<div class="thumbs" data-view="${esc(r.id)}" data-idx="${ti}"><img loading="lazy" data-asset="${esc(imgs[ti])}" src="${blobUrl(imgs[ti])}" alt="${esc(r.artist)} 的插圖">${(r.gifs || []).includes(imgs[ti]) ? `<span class="gifbadge">GIF</span>` : ""}${imgs.length>1?`<span class="count">${imgs.length} 張</span>`:""}</div>`
-        : `<div class="thumbs empty">尚無插圖</div>`;
+        ? `<button type="button" class="thumbs" data-view="${esc(r.id)}" data-idx="${ti}" aria-label="放大看插圖">${imgTag(imgs[ti], {alt: `${r.artist} 的插圖`, live})}${live ? `<span class="gifbadge">GIF</span>` : ""}${imgs.length>1?`<span class="count">${imgs.length} 張</span>`:""}</button>`
+        : `<button type="button" class="thumbs empty" data-edit="${esc(r.id)}"><span>還沒有插圖<br><b>＋ 加上插圖</b></span></button>`;
       return `<article class="card">${thumb}
         <div class="body">
-          <div class="row1"><span class="artist">${r.title ? esc(r.title) : `<span class="artist-label">繪師：</span>${esc(r.artist)}`}</span><span class="amount">${fmtAmount(r.amount, r.currency)}</span></div>
+          <div class="info" data-open="${esc(r.id)}" role="button" tabindex="0" aria-label="看完整內容">
+          <div class="row1"><span class="artist">${r.title ? esc(r.title) : `<span class="artist-label">繪師：</span>${esc(r.artist)}`}</span><span class="amount">${esc(fmtAmount(r.amount, r.currency))}</span></div>
           <div class="meta">${esc(r.date)}${isTWD(r) ? "" : `<span class="twd ${twdOf(r) === null ? "miss" : ""}">${esc(twdNote(r))}</span>`}</div>
           ${r.title ? `<div class="title"><span class="artist-label">繪師：</span>${esc(r.artist)}</div>` : ""}
           ${r.notes ? `<div class="notes">${esc(r.notes)}</div>` : ""}
-          ${(canWrite || canShareCards()) ? `<div class="acts">${canWrite ? `<button class="btn sm" data-edit="${esc(r.id)}">編輯</button><button class="btn sm danger" data-del="${esc(r.id)}">刪除</button>` : ""}${canShareCards() ? `<button class="btn sm share-btn" data-share-rec="${esc(r.id)}">↗ 分享</button>` : ""}</div>` : ""}
+          </div>
+          ${canWrite ? `<div class="acts"><button class="btn sm" data-edit="${esc(r.id)}">編輯</button><button class="btn sm danger" data-del="${esc(r.id)}">刪除</button><button class="btn sm share-btn" data-share-rec="${esc(r.id)}">↗ 分享</button></div>` : ""}
         </div></article>`;
     }).join("")}</div>`;
+    hydrate(list);
   }
 
   $("#sortSeg").addEventListener("click", e => {
@@ -623,79 +888,191 @@
     render();
   });
   $("#artistFilter").addEventListener("change", render);
-  $("#search").addEventListener("input", render);
+  $("#yearFilter").addEventListener("change", render);
+  // 注音／拼音還沒選字時先不搜尋，畫面才不會一直閃
+  let searchTimer = null;
+  const doSearch = () => { clearTimeout(searchTimer); searchTimer = setTimeout(render, 120); };
+  $("#search").addEventListener("input", e => { if (!e.isComposing) doSearch(); });
+  $("#search").addEventListener("compositionend", doSearch);
+  $("#clearFilter").onclick = clearFilters;
+  $("#stats").addEventListener("click", e => {
+    const b = e.target.closest("[data-stat]"); if (!b) return;
+    if (b.dataset.stat === "top"){ if (topRec) openDetail(topRec); return; }
+    openStats(b.dataset.stat);
+  });
   $("#gifOnly").addEventListener("click", () => {
-    gifOnly = !gifOnly; try { localStorage.setItem("commission.gifOnly", gifOnly ? "1" : "0"); } catch(_){}
+    gifOnly = !gifOnly;
     render();
   });
 
   $("#list").addEventListener("click", e => {
     const sh = e.target.closest("[data-share-rec]"); if (sh) return openShare(records.find(r => r.id === sh.dataset.shareRec));
     const v = e.target.closest("[data-view]"); if (v) return openLightbox(v.dataset.view, Number(v.dataset.idx) || 0);
+    if (e.target.closest("[data-clear-filter]")) return clearFilters();
+    const op = e.target.closest("[data-open]"); if (op) return openDetail(records.find(r => r.id === op.dataset.open));
     const ed = e.target.closest("[data-edit]"); if (ed) return openForm(records.find(r => r.id === ed.dataset.edit));
     const dl = e.target.closest("[data-del]"); if (dl) return askDelete(records.find(r => r.id === dl.dataset.del));
   });
 
-  // ---------- 看圖 ----------
+  $("#list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")){ e.preventDefault(); e.target.click(); } });
+
+  // ---------- 看圖（左右滑動換張、往下滑關閉）----------
   let lbRec = null, lbI = 0;
-  function openLightbox(id, i){ lbRec = records.find(r => r.id === id); if (!lbRec) return; lbI = i; showLb(); $("#lb").classList.add("show"); }
-  function showLb(){
+  function openLightbox(id, i){ lbRec = records.find(r => r.id === id); if (!lbRec || !(lbRec.images || []).length) return; lbI = i; showLb(); $("#lb").classList.add("show"); }
+  async function showLb(){
     const imgs = lbRec.images || []; if (!imgs.length) return;
     lbI = (lbI + imgs.length) % imgs.length;
-    $("#lbImg").dataset.asset = imgs[lbI];
-    $("#lbImg").src = blobUrl(imgs[lbI]);
-    $("#lbCap").textContent = `${lbRec.artist}・${lbRec.date}`;
+    const id = imgs[lbI], el = $("#lbImg"), t = thumbUrls.get(id);
+    el.classList.remove("broken"); $("#lb .stage .lost")?.remove();
+    el.dataset.asset = id; if (t) el.src = t.url; else el.removeAttribute("src");
+    $("#lbCap").textContent = [lbRec.title, lbRec.artist, lbRec.date].filter(Boolean).join("・");
     $("#lbIdx").textContent = `${lbI+1} / ${imgs.length}`;
     $("#lbPrev").style.visibility = $("#lbNext").style.visibility = imgs.length > 1 ? "visible" : "hidden";
+    try { const u = await getFull(id); if (el.dataset.asset === id) el.src = u; }
+    catch(_){ if (el.dataset.asset === id) markBroken(el); }
   }
-  $("#lbClose").onclick = () => $("#lb").classList.remove("show");
+  const closeLb = () => { $("#lb").classList.remove("show"); $("#lbImg").removeAttribute("src"); };
+  $("#lbClose").onclick = closeLb;
   $("#lbPrev").onclick = () => { lbI--; showLb(); };
   $("#lbNext").onclick = () => { lbI++; showLb(); };
-  $("#lb").addEventListener("click", e => { if (e.target.classList.contains("stage")) $("#lb").classList.remove("show"); });
+  $("#lb").addEventListener("click", e => { if (e.target.classList.contains("stage")) closeLb(); });
+  { let sx = 0, sy = 0, on = false;
+    const st = $("#lb .stage");
+    st.addEventListener("touchstart", e => { on = e.touches.length === 1 && (!window.visualViewport || visualViewport.scale < 1.05); sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+    st.addEventListener("touchmove", e => { if (e.touches.length > 1) on = false; }, {passive: true});
+    st.addEventListener("touchend", e => {
+      if (!on) return; on = false;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4){ if ((lbRec.images || []).length > 1){ lbI += dx < 0 ? 1 : -1; showLb(); } }
+      else if (dy > 90 && dy > Math.abs(dx) * 1.4) closeLb();
+    }, {passive: true}); }
   document.addEventListener("keydown", e => {
-    if (!$("#lb").classList.contains("show")) { if (e.key === "Escape") closeForm(); return; }
-    if (e.key === "Escape") $("#lb").classList.remove("show");
+    if (e.key === "Escape"){ if (closeTop()) e.preventDefault(); return; }
+    if (!$("#lb").classList.contains("show")) return;
     if (e.key === "ArrowLeft") { lbI--; showLb(); }
     if (e.key === "ArrowRight") { lbI++; showLb(); }
   });
 
-  // ---------- 表單 ----------
-  let editing = null;        // record or null
-  let formImages = [];       // [{id} | {pending:true, key}]
-  let uploadedThisSession = []; // ids uploaded in this form session (cleanup on cancel)
-  let pendingUploads = 0;
+  // 套用篩選後，把畫面帶到清單的位置
+  const showList = () => setTimeout(() => window.scrollTo({top: $(".toolbar").getBoundingClientRect().top + scrollY - 10, behavior: "smooth"}), 60);
 
-  function openForm(rec){
-    editing = rec || null;
-    $("#formTitle").textContent = rec ? "編輯委託" : "新增委託";
-    $("#fDate").value = rec?.date || today();
-    $("#fAmount").value = rec?.amount ?? "";
-    $("#fCurrency").value = rec?.currency || lastCurrency();
-    $("#fArtist").value = rec?.artist || "";
-    $("#fTitle").value = rec?.title || "";
-    $("#fNotes").value = rec?.notes || "";
-    toggleArtistPanel(false);
-    $("#fTwd").value = (rec && hasTwdOverride(rec)) ? rec.twd : "";
-    updateTwdField();
-    formImages = (rec?.images || []).map(id => ({id, gif: (rec.gifs || []).includes(id)}));
-    uploadedThisSession = [];
-    $("#formErr").textContent = "";
-    renderPreviews();
-    $("#formOverlay").classList.add("show");
-    setTimeout(() => {
-      // 只有在使用者還沒點其他欄位時，才自動把游標放進來
-      const ae = document.activeElement;
-      if (!ae || ae === document.body || !$("#form").contains(ae)) (rec ? $("#fAmount") : $("#fArtist")).focus();
-    }, 50);
+  // ---------- 詳情：完整備註、所有插圖 ----------
+  let detailId = null;
+  const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<>"'，。、；）)」]+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+  function openDetail(r){
+    if (!r) return; detailId = r.id;
+    $("#dTitle").textContent = r.title || `繪師：${r.artist}`;
+    $("#dAmount").textContent = fmtAmount(r.amount, r.currency);
+    $("#dTwd").textContent = twdNote(r);
+    $("#dMeta").innerHTML = `<div><dt>日期</dt><dd>${esc(r.date)}</dd></div><div><dt>繪師</dt><dd><button type="button" class="linkish" id="dArtist">${esc(r.artist)}</button></dd></div>`;
+    $("#dArtist").onclick = () => { closeDetail(); clearFilters(); $("#artistFilter").value = r.artist; render(); showList(); };
+    $("#dNotes").hidden = !r.notes; $("#dNotes").innerHTML = linkify(r.notes || "");
+    $("#dImgs").innerHTML = (r.images || []).map((id, i) => `<button type="button" class="pv" data-dimg="${i}" aria-label="放大第 ${i+1} 張">${imgTag(id, {live: (r.gifs || []).includes(id)})}${(r.gifs || []).includes(id) ? `<span class="gifbadge">GIF</span>` : ""}</button>`).join("");
+    $("#detailOverlay").classList.add("show"); $("#detailOverlay").scrollTop = 0;
+    hydrate($("#dImgs"));
   }
+  function closeDetail(){ $("#detailOverlay").classList.remove("show"); $("#dImgs").innerHTML = ""; detailId = null; }
+  const detailRec = () => records.find(r => r.id === detailId);
+  $("#dClose").onclick = closeDetail;
+  $("#detailOverlay").addEventListener("mousedown", e => { if (e.target.id === "detailOverlay") closeDetail(); });
+  $("#dImgs").addEventListener("click", e => { const b = e.target.closest("[data-dimg]"); if (b) openLightbox(detailId, Number(b.dataset.dimg)); });
+  $("#dEdit").onclick = () => { const r = detailRec(); closeDetail(); openForm(r); };
+  $("#dShare").onclick = () => { const r = detailRec(); closeDetail(); openShare(r); };
+  $("#dDel").onclick = () => { const r = detailRec(); closeDetail(); askDelete(r); };
+  $("#dAgain").onclick = () => { const r = detailRec(); closeDetail(); if (r) openForm(null, null, {artist: r.artist === "不公開" ? "" : r.artist, currency: r.currency}); };
+
+  // ---------- 花費統計 ----------
+  let statTab = "year";
+  function openStats(tab){ statTab = tab; renderStatsSheet(); $("#statsOverlay").classList.add("show"); $("#statsOverlay").scrollTop = 0; }
+  const closeStats = () => $("#statsOverlay").classList.remove("show");
+  $("#stClose").onclick = closeStats;
+  $("#statsOverlay").addEventListener("mousedown", e => { if (e.target.id === "statsOverlay") closeStats(); });
+  $("#stTabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b){ statTab = b.dataset.tab; renderStatsSheet(); } });
+  function renderStatsSheet(){
+    const rs = visibleRecords(), {sum, missing} = twdTotals(rs), m = new Map();
+    document.querySelectorAll("#stTabs button").forEach(b => { const on = b.dataset.tab === statTab; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const keyOf = statTab === "artist" ? (r) => r.artist : (r) => String(r.date).slice(0, statTab === "year" ? 4 : 7);
+    rs.forEach(r => { const k = keyOf(r), o = m.get(k) || {k, n: 0, sum: 0}; o.n++; o.sum += twdOf(r) || 0; m.set(k, o); });
+    const rows = [...m.values()].sort(statTab === "artist" ? (a, b) => b.sum - a.sum || b.n - a.n : (a, b) => b.k.localeCompare(a.k));
+    const max = Math.max(1, ...rows.map(o => o.sum)), go = statTab !== "month";
+    const label = (k) => statTab === "artist" ? k : statTab === "year" ? `${k} 年` : `${k.slice(0, 4)} 年 ${Number(k.slice(5, 7)) || "?"} 月`;
+    $("#stSum").innerHTML = `${filtersOn() ? "目前篩選的" : "全部"} <b>${rs.length}</b> 筆，合計 <b>${esc(fmtTWD(sum))}</b>${missing ? `<br><small>⚠️ 有 ${missing} 筆外幣還沒換算，沒有算進金額</small>` : ""}`;
+    $("#stRows").innerHTML = rows.map(o => `<${go ? `button type="button" data-k="${esc(o.k)}"` : "div"} class="st-row">
+        <span class="st-k">${esc(label(o.k))}</span><span class="st-v">${esc(fmtTWD(o.sum))}<small>${o.n} 筆</small></span>
+        <span class="st-bar"><i style="width:${(o.sum / max * 100).toFixed(1)}%"></i></span></${go ? "button" : "div"}>`).join("");
+    $("#stHint").textContent = statTab === "artist" ? "點一下繪師，清單就只顯示那位繪師的委託。" : statTab === "year" ? "點一下年份，清單就只顯示那一年的委託。" : "";
+  }
+  $("#stRows").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    $(statTab === "artist" ? "#artistFilter" : "#yearFilter").value = b.dataset.k;
+    closeStats(); render(); showList();
+  });
+
+  // ---------- 表單 ----------
+  // 每次打開表單都是一個獨立的「填寫中」狀態：取消後，還在讀取的圖片不會跑到別筆委託裡
+  let form = null;           // {editing, images:[{id,gif}|{pending}], uploaded:[], pending, errs:[], saving, base}
+  const DRAFT_KEY = "commission.draft";
+  const FIELDS = ["fDate","fAmount","fCurrency","fTwd","fArtist","fTitle","fNotes"];
+  const CUR_NAME = {TWD:"台幣 TWD", JPY:"日圓 JPY", USD:"美金 USD", CNY:"人民幣 CNY", KRW:"韓元 KRW", EUR:"歐元 EUR", "其他":"其他"};
+  $("#fCurrency").innerHTML = Object.entries(CUR_NAME).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  const snapshot = () => JSON.stringify([FIELDS.map(f => $("#" + f).value.trim()), form ? form.images.filter(x => x.id).map(x => x.id) : []]);
+  const isDirty = () => !!form && (form.pending > 0 || snapshot() !== form.base);
+
+  function openForm(rec, draft = null, preset = null){
+    const v = (id, val) => { $("#" + id).value = val; };
+    form = {editing: rec || null, images: (rec?.images || []).map(id => ({id, gif: (rec.gifs || []).includes(id)})), uploaded: [], pending: 0, errs: [], saving: false, base: ""};
+    $("#formTitle").textContent = rec ? "編輯委託" : "新增委託";
+    const cur = rec?.currency || preset?.currency || lastCurrency();
+    if (![...$("#fCurrency").options].some(o => o.value === cur)) $("#fCurrency").add(new Option(cur, cur));
+    v("fDate", rec?.date || today()); v("fAmount", rec?.amount ?? ""); v("fCurrency", cur);
+    v("fArtist", rec?.artist && rec.artist !== "不公開" ? rec.artist : preset?.artist || "");
+    v("fTitle", rec?.title || ""); v("fNotes", rec?.notes || "");
+    v("fTwd", (rec && hasTwdOverride(rec)) ? rec.twd : "");
+    form.base = snapshot();
+    if (draft){
+      form.owns = true;
+      FIELDS.forEach((f, i) => { if (draft.fields[i] !== undefined) v(f, draft.fields[i]); });
+      form.images = (draft.images || []).filter(x => imgKeys.has(x.id)); form.uploaded = (draft.uploaded || []).filter(id => imgKeys.has(id));
+    }
+    toggleArtistPanel(false); updateTwdField(); showFormErr(); renderPreviews();
+    $("#formOverlay").classList.add("show"); $("#formOverlay").scrollTop = 0; $("#form .fbody").scrollTop = 0;
+    // 電腦上直接把游標放好；手機不自動跳出鍵盤，才看得到整張表單
+    if (IS_DESKTOP) setTimeout(() => { if (form && !$("#form").contains(document.activeElement)) $("#fAmount").focus(); }, 50);
+  }
+  function showFormErr(msg){
+    if (msg && form) form.errs.push(msg);
+    $("#formErr").innerHTML = form ? form.errs.map(esc).join("<br>") : "";
+  }
+  function clearFormErr(){ if (form) form.errs = []; $("#formErr").innerHTML = ""; }
+
+  // ---- 草稿：打到一半 App 被關掉也不會不見
+  let draftTimer = null;
+  function saveDraft(){
+    clearTimeout(draftTimer);
+    if (!form || form.saving) return;
+    try {
+      if (snapshot() === form.base){ if (form.owns) localStorage.removeItem(DRAFT_KEY); return; }
+      form.owns = true;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({id: form.editing?.id || null, fields: FIELDS.map(f => $("#" + f).value), images: form.images.filter(x => x.id), uploaded: form.uploaded, at: Date.now()}));
+    } catch(_){}
+  }
+  const queueDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); };
+  const clearDraft = () => { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch(_){} };
+  function readDraft(){
+    try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); return d && Array.isArray(d.fields) && Date.now() - d.at < 30 * 864e5 ? d : null; } catch(_){ return null; }
+  }
+  $("#form").addEventListener("input", () => { clearFormErr(); queueDraft(); });
+  $("#form").addEventListener("change", queueDraft);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && form) saveDraft(); });
+  window.addEventListener("pagehide", () => { if (form) saveDraft(); });
   function updateTwdField(){
-    const cur = $("#fCurrency").value, amt = parseFloat($("#fAmount").value);
+    const cur = $("#fCurrency").value, amt = parseAmt($("#fAmount").value);
     $("#twdField").hidden = cur === "TWD";
     if (cur === "TWD") return;
     const k = Number(rates[cur]);
     if (cur === "其他") { $("#fTwd").placeholder = "例如 2500"; $("#twdHint").textContent = "「其他」幣別沒有匯率可換算，填了才會計入台幣合計。"; }
     else if (k > 0) { $("#fTwd").placeholder = isFinite(amt) ? `依匯率約 ${Math.round(amt*k)}` : ""; $("#twdHint").textContent = `目前匯率 1 ${cur} = ${k} TWD。留空就用匯率自動換算；填了以實付金額為準。`; }
-    else { $("#fTwd").placeholder = ""; $("#twdHint").innerHTML = `還沒設定 ${cur} 匯率。可以在這裡填實付台幣，或到「💱 匯率」設定。`; }
+    else { $("#fTwd").placeholder = ""; $("#twdHint").innerHTML = `還沒設定 ${esc(cur)} 匯率。可以在這裡填實付台幣，或 <button type="button" class="linkish" data-open-fx>現在設定匯率</button>。`; }
   }
   $("#fCurrency").addEventListener("change", updateTwdField);
   $("#fAmount").addEventListener("input", updateTwdField);
@@ -711,77 +1088,115 @@
     }
     return [...m.values()].sort((a,b) => b.last.localeCompare(a.last) || b.count - a.count || a.name.localeCompare(b.name, "zh-Hant"));
   }
+  // 點「選擇繪師」列出全部；直接打字就會自動找出名字相近的
+  let artistAll = false;
   function renderArtistChips(){
-    const q = $("#artistSearch").value.trim().toLowerCase();
-    const cur = $("#fArtist").value.trim();
-    const list = artistStats().filter(a => !q || a.name.toLowerCase().includes(q));
+    const cur = $("#fArtist").value.trim(), q = artistAll ? "" : cur.toLowerCase();
+    const all = artistStats().filter(a => a.name !== "不公開"), list = all.filter(a => !q || a.name.toLowerCase().includes(q));
     $("#artistChips").innerHTML = list.length
       ? list.map(a => `<button type="button" class="chip ${a.name === cur ? "on" : ""}" data-artist="${esc(a.name)}">${esc(a.name)}<small>${a.count} 筆</small></button>`).join("")
-      : `<div class="none">${records.length ? "找不到符合的繪師" : "還沒有輸入過任何繪師，直接在上面輸入名字就好"}</div>`;
+      : `<div class="none">還沒有輸入過任何繪師，直接在上面輸入名字就好</div>`;
+    return list;
   }
   function toggleArtistPanel(show){
     const panel = $("#artistPanel");
     show = show ?? panel.hidden;
     panel.hidden = !show;
     $("#artistPick").setAttribute("aria-expanded", show ? "true" : "false");
-    if (show){ $("#artistSearch").value = ""; $("#artistSearch").hidden = artistStats().length <= 8; renderArtistChips(); }
+    if (show) renderArtistChips();
   }
-  $("#artistPick").onclick = () => toggleArtistPanel();
-  $("#artistSearch").addEventListener("input", renderArtistChips);
+  $("#artistPick").onclick = () => { artistAll = true; toggleArtistPanel(); };
+  $("#fArtist").addEventListener("input", () => {
+    artistAll = false; const cur = $("#fArtist").value.trim(), list = renderArtistChips();
+    toggleArtistPanel(!!cur && list.length > 0 && !(list.length === 1 && list[0].name === cur));
+  });
   $("#artistChips").addEventListener("click", e => {
     const c = e.target.closest("[data-artist]"); if (!c) return;
     $("#fArtist").value = c.dataset.artist;
-    toggleArtistPanel(false);
-    $("#formErr").textContent = "";
+    toggleArtistPanel(false); clearFormErr(); queueDraft();
   });
 
   function lastCurrency(){ try { return localStorage.getItem("commission.cur") || "TWD"; } catch(e){ return "TWD"; } }
 
+  // 關掉表單（discard：把這次剛加進來、還沒存的圖片一起清掉）
   async function closeForm(discard = true){
-    if (!$("#formOverlay").classList.contains("show")) return;
-    $("#formOverlay").classList.remove("show");
-    if (discard && assets){
-      for (const id of uploadedThisSession){ try { await assets.delete(id); } catch(e){} }
-    }
-    uploadedThisSession = [];
-    editing = null;
+    const f = form; if (!f) return;
+    form = null; clearTimeout(draftTimer); if (f.owns) clearDraft();
+    $("#formOverlay").classList.remove("show"); setTimeout(backupReminder, 0);
+    if (discard) for (const id of f.uploaded){ try { await assets.delete(id); } catch(_){} }
   }
-  $("#cancelBtn").onclick = () => closeForm(true);
-  $("#formOverlay").addEventListener("mousedown", e => { if (e.target.id === "formOverlay") closeForm(true); });
+  // 有還沒存的內容時先問一聲，不會一碰到旁邊就全部不見
+  function requestCloseForm(){
+    if (!form || form.saving) return;
+    if (!isDirty()) return closeForm(true);
+    $("#leaveOverlay").classList.add("show");
+  }
+  $("#leaveStay").onclick = () => $("#leaveOverlay").classList.remove("show");
+  $("#leaveDrop").onclick = () => { $("#leaveOverlay").classList.remove("show"); closeForm(true); };
+  $("#leaveSave").onclick = () => { $("#leaveOverlay").classList.remove("show"); $("#form").requestSubmit(); };
+  $("#cancelBtn").onclick = requestCloseForm;
+  $("#formOverlay").addEventListener("mousedown", e => { if (e.target.id === "formOverlay") requestCloseForm(); });
 
   function renderPreviews(){
-    $("#previews").innerHTML = formImages.map((im, i) => im.pending
-      ? `<div class="pv loading">上傳中…</div>`
-      : `<div class="pv"><img data-asset="${esc(im.id)}" src="${blobUrl(im.id)}" alt="">${im.gif ? `<span class="gifbadge">GIF</span>` : ""}<button type="button" class="x" data-rm="${i}" aria-label="移除">✕</button></div>`).join("");
-    $("#saveBtn").disabled = pendingUploads > 0;
-    $("#saveBtn").textContent = pendingUploads > 0 ? "圖片上傳中…" : "儲存";
+    if (!form) return;
+    $("#previews").innerHTML = form.images.map((im, i) => im.id
+      ? `<div class="pv">${imgTag(im.id)}${im.gif ? `<span class="gifbadge">GIF</span>` : ""}<button type="button" class="x" data-rm="${i}" aria-label="移除這張">✕</button>${form.images.length > 1 ? (i === 0 ? `<span class="cover on">封面</span>` : `<button type="button" class="cover" data-cover="${i}">設為封面</button>`) : ""}</div>`
+      : `<div class="pv loading">讀取中…</div>`).join("");
+    hydrate($("#previews"));
+    const busy = form.pending > 0;
+    $("#saveBtn").disabled = busy || form.saving;
+    $("#saveBtn").textContent = form.saving ? "儲存中…" : busy ? `圖片讀取中（剩 ${form.pending} 張）…` : "儲存";
   }
   $("#previews").addEventListener("click", async e => {
+    const f = form; if (!f) return;
+    const cv = e.target.closest("[data-cover]");
+    if (cv){ const [im] = f.images.splice(Number(cv.dataset.cover), 1); f.images.unshift(im); renderPreviews(); return queueDraft(); }
     const b = e.target.closest("[data-rm]"); if (!b) return;
-    const [im] = formImages.splice(Number(b.dataset.rm), 1);
-    // 本次剛上傳的圖直接刪除；原有的圖待儲存後再刪
-    if (im && uploadedThisSession.includes(im.id) && assets){
-      uploadedThisSession = uploadedThisSession.filter(x => x !== im.id);
-      try { await assets.delete(im.id); } catch(e){}
-    }
-    renderPreviews();
+    const [im] = f.images.splice(Number(b.dataset.rm), 1);
+    renderPreviews(); queueDraft();
+    // 這次剛加的圖直接刪掉；原本就有的，等按下儲存才刪
+    if (im && f.uploaded.includes(im.id)){ f.uploaded = f.uploaded.filter(x => x !== im.id); try { await assets.delete(im.id); } catch(_){} }
   });
 
   const drop = $("#drop");
   drop.onclick = () => $("#fFiles").click();
-  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
-  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles(e.dataTransfer.files); });
-  $("#fFiles").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+  $("#fFiles").addEventListener("change", e => { handleFiles([...e.target.files]); e.target.value = ""; });
+  // 電腦：圖片拖到頁面任何地方都可以，不會不小心把整個頁面換成那張圖；也可以直接貼上
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+  const otherOpen = () => !!document.querySelector(".overlay.show:not(#formOverlay), .lb.show");
+  let dragDepth = 0;
+  const dragMark = (on) => { document.body.classList.toggle("dragging", on); drop.classList.toggle("over", on); };
+  window.addEventListener("dragenter", e => { if (hasFiles(e)){ e.preventDefault(); dragDepth++; if (!otherOpen()) dragMark(true); } });
+  window.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("dragleave", e => { if (hasFiles(e) && --dragDepth <= 0){ dragDepth = 0; dragMark(false); } });
+  window.addEventListener("drop", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; dragMark(false);
+    if (!loaded || !canWrite || otherOpen()) return;
+    const files = [...e.dataTransfer.files]; if (!files.length) return;
+    if (!form) openForm(null);
+    handleFiles(files);
+  });
+  document.addEventListener("paste", e => {
+    const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
+    if (form && files.length && !otherOpen()){ e.preventDefault(); handleFiles(files); }
+  });
 
   const OK_TYPES = ["image/png","image/jpeg","image/webp","image/gif"];
   // 看檔案內容判斷是不是 GIF 動圖（回傳格數；不是 GIF 回傳 0）
   async function gifFrames(blob){
     try {
+      const h = new Uint8Array(await blob.slice(0, 3).arrayBuffer());
+      if (!(h[0] === 0x47 && h[1] === 0x49 && h[2] === 0x46)) return 0;   // "GIF"
       const u = new Uint8Array(await blob.arrayBuffer());
-      if (!(u[0] === 0x47 && u[1] === 0x49 && u[2] === 0x46)) return 0;   // "GIF"
-      let n = 0;
-      for (let i = 0; i < u.length - 2; i++) if (u[i] === 0x21 && u[i+1] === 0xF9 && u[i+2] === 0x04) n++;
+      let p = 13, n = 0; if (u[10] & 0x80) p += 3 * (2 << (u[10] & 7));
+      while (p < u.length){                    // 照 GIF 的結構一段一段走，不會數錯
+        const b = u[p++];
+        if (b === 0x21) p++;
+        else if (b === 0x2C){ n++; const f = u[p + 8]; p += 9; if (f & 0x80) p += 3 * (2 << (f & 7)); p++; }
+        else break;
+        while (p < u.length){ const k = u[p++]; if (!k) break; p += k; }
+      }
       return Math.max(n, 1);
     } catch(_){ return 0; }
   }
@@ -795,6 +1210,7 @@
     if (OK_TYPES.includes(file.type) && file.size <= 15 * 1024 * 1024) return file;
     // 太大或格式不支援（例如 HEIC 在部分瀏覽器可解碼）→ 轉成高品質 JPEG
     const bmp = await loadBitmap(file);
+    if (!bmp.width || !bmp.height) throw new Error("decode");
     const max = 4000, scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
@@ -816,76 +1232,80 @@
   }
 
   async function handleFiles(files){
-    if (!assets){ $("#formErr").textContent = "目前無法上傳圖片。"; return; }
-    for (const file of [...files]){
-      if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) continue;
-      const slot = {pending:true}; formImages.push(slot); pendingUploads++; renderPreviews();
-      const looksGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
-      const frames = (looksGif || file.type === "") ? await gifFrames(file) : 0;
-      if (looksGif && frames === 0){
-        $("#formErr").innerHTML = `⚠️「${esc(file.name)}」送到網頁時已經被手機轉成靜態圖片，所以不會動。請改從手機的「檔案」選這張 GIF（iPhone：點「選擇檔案」；Android：選「檔案」或「瀏覽」）。`;
-      }
+    const f = form; if (!f) return;            // 記住是哪一次填寫，取消之後就停下來
+    clearFormErr();
+    const isImg = (x) => x.type.startsWith("image/") || /\.(heic|heif|gif|png|jpe?g|webp|avif|bmp)$/i.test(x.name);
+    const skipped = files.filter(x => !isImg(x)); files = files.filter(isImg);
+    if (skipped.length) showFormErr(`「${skipped[0].name}」${skipped.length > 1 ? `等 ${skipped.length} 個檔案` : ""}不是圖片，沒有加進來。`);
+    const jobs = files.map(file => { const slot = {}; f.images.push(slot); f.pending++; return {file, slot}; });
+    renderPreviews();
+    let gifN = 0;
+    for (const {file, slot} of jobs){
+      if (form !== f) return;
       try {
+        const looksGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
+        const frames = (looksGif || file.type === "") ? await gifFrames(file) : 0;
+        if (looksGif && frames === 0) showFormErr(`⚠️「${file.name}」送到網頁時已經被手機轉成靜態圖片，所以不會動。請改從手機的「檔案」選這張 GIF（iPhone：點「選擇檔案」；Android：選「檔案」或「瀏覽」）。`);
         const blob = await prepareImage(file);
         const type = OK_TYPES.includes(blob.type) ? blob.type : "image/jpeg";
-        let res;
-        try { res = await assets.upload(blob, {type}); }
-        catch(err){ if (err?.code === "store_unavailable"){ await new Promise(r=>setTimeout(r,800)); res = await assets.upload(blob, {type}); } else throw err; }
-        // 剛上傳的圖直接用本機檔案預覽（blob: 網址一定能顯示）
-        urlMap.set(res.id, URL.createObjectURL(blob));
-        slot.pending = false; slot.id = res.id; slot.gif = frames > 1; uploadedThisSession.push(res.id);
-        if (slot.gif) toast(`已收到 GIF 動圖（${frames} 格）`);
+        const res = await assets.upload(blob, {type});
+        if (form !== f){ await assets.delete(res.id); return; }     // 已經取消了：這張不留
+        slot.id = res.id; slot.gif = frames > 1; f.uploaded.push(res.id); if (slot.gif) gifN++;
       } catch(err){
-        formImages = formImages.filter(x => x !== slot);
+        if (form !== f) return;
+        f.images = f.images.filter(x => x !== slot);
         const code = err?.code || err?.message;
-        $("#formErr").textContent = code === "anim_too_large" ? `「${file.name}」這張動圖超過 20MB，放不進來。請先把 GIF 壓縮小一點再上傳（動畫才不會不見）。`
+        showFormErr(isFull(err) ? `這台裝置的儲存空間滿了，「${file.name}」放不進來。請先清出一些空間再試。`
           : code === "too_large" ? `「${file.name}」太大了，請換小一點的檔案。`
-          : code === "quota_or_state" ? "儲存空間已滿，無法再上傳圖片。"
-          : code === "unsupported_type" || code === "decode" ? `「${file.name}」的格式不支援，請改用 PNG／JPG。`
-          : `「${file.name}」上傳失敗，請再試一次。`;
-      } finally { pendingUploads--; renderPreviews(); }
+          : code === "decode" ? `「${file.name}」的格式不支援，請改用 PNG／JPG。`
+          : `「${file.name}」沒有加成功，請再試一次。`);
+      } finally { f.pending--; if (form === f) renderPreviews(); }
     }
+    if (form === f){ queueDraft(); if (gifN) toast(gifN > 1 ? `已收到 ${gifN} 張 GIF 動圖` : "已收到 GIF 動圖"); }
   }
 
-  let saving = false;
   $("#form").addEventListener("submit", async e => {
     e.preventDefault();
-    if (saving || pendingUploads > 0 || !col) return;
-    const amount = parseFloat($("#fAmount").value);
-    const artist = $("#fArtist").value.trim() || "不公開";   // 沒填繪師就標成「不公開」
-    const date = $("#fDate").value;
-    if (!date || !isFinite(amount) || amount < 0){ $("#formErr").textContent = "請填寫日期與金額。"; return; }
+    const f = form; if (!f || f.saving || f.pending > 0 || !col) return;
+    clearFormErr();
+    const amount = parseAmt($("#fAmount").value), date = $("#fDate").value, currency = $("#fCurrency").value;
+    const twdText = $("#fTwd").value.trim(), twd = currency !== "TWD" && twdText ? parseAmt(twdText) : null;
+    const bad = (id, msg) => { showFormErr(msg); $("#" + id).focus(); $("#" + id).scrollIntoView({block: "center"}); };
+    if (!date) return bad("fDate", "請選委託日期。");
+    if (!isFinite(amount)) return bad("fAmount", $("#fAmount").value.trim() ? "金額只能填數字，例如 3500。" : "請填委託金額。");
+    if (twd !== null && !isFinite(twd)) return bad("fTwd", "實付台幣只能填數字，不填也可以。");
+    const now = Date.now(), imgs = f.images.filter(x => x.id);
     const data = {
-      date, amount, currency: $("#fCurrency").value, artist,
-      twd: ($("#fCurrency").value !== "TWD" && $("#fTwd").value !== "" && isFinite(parseFloat($("#fTwd").value))) ? parseFloat($("#fTwd").value) : null,
-      title: $("#fTitle").value.trim(), notes: $("#fNotes").value.trim(),
-      images: formImages.filter(x => x.id).map(x => x.id),
-      gifs: formImages.filter(x => x.id && x.gif).map(x => x.id),
-      createdAt: editing?.createdAt || Date.now(), updatedAt: Date.now(),
+      date, amount, currency, artist: $("#fArtist").value.trim() || "不公開",   // 沒填繪師就標成「不公開」
+      twd, title: $("#fTitle").value.trim(), notes: $("#fNotes").value.trim(),
+      images: imgs.map(x => x.id), gifs: imgs.filter(x => x.gif).map(x => x.id),
+      createdAt: f.editing?.createdAt || now, updatedAt: now,
     };
-    saving = true; $("#saveBtn").disabled = true; $("#saveBtn").textContent = "儲存中…";
+    f.saving = true; renderPreviews();
     try {
-      const removed = (editing?.images || []).filter(id => !data.images.includes(id));
-      const isEdit = !!editing;
-      if (editing) await col.doc(editing.id).set(data);
-      else await col.doc().set(data);
-      try { localStorage.setItem("commission.cur", data.currency); } catch(e){}
-      uploadedThisSession = [];
+      const id = f.editing?.id, ref = id ? col.doc(id) : col.doc();
+      await ref.set(data);
+      try { localStorage.setItem("commission.cur", currency); } catch(_){}
       await closeForm(false);
-      for (const id of removed){ try { await assets?.delete(id); } catch(e){} }
-      toast(isEdit ? "已更新" : "已新增一筆委託");
+      const removed = (f.editing?.images || []).filter(x => !data.images.includes(x));
+      for (const x of removed){ try { await assets.delete(x); } catch(_){} }
+      // 存好的那一筆如果被目前的篩選擋住，說清楚，不會以為沒存到
+      const hidden = !visibleRecords().some(r => r.id === ref.id);
+      toast(hidden ? "已儲存，但目前的篩選看不到這一筆" : id ? "已更新" : "已新增一筆委託", hidden ? 5000 : 2600, hidden ? {label: "顯示全部", fn: clearFilters} : null);
     } catch(err){
-      $("#formErr").textContent = err?.code === "quota_exceeded" ? "紀錄數量已達上限。"
-        : err?.code === "invalid_argument" ? "你沒有編輯這份紀錄的權限。" : "儲存失敗，請再試一次。";
-    } finally { saving = false; renderPreviews(); }
+      f.saving = false;
+      if (form === f) showFormErr(isFull(err) ? "這台裝置的儲存空間滿了，沒有存成功。請清出一些空間後再按一次儲存。" : "沒有存成功，請再按一次儲存。（你填的內容還在）");
+      saveDraft();
+    } finally { if (form === f) renderPreviews(); }
   });
 
   // ---------- 匯率設定 ----------
   function openFx(){
     const counts = {}; records.forEach(r => { if (!isTWD(r)) counts[r.currency] = (counts[r.currency]||0) + 1; });
-    $("#fxRows").innerHTML = FX_CURS.map(c => `<div class="fx-row">
+    // 有用到的幣別排在最前面
+    $("#fxRows").innerHTML = [...FX_CURS].sort((a, b) => (counts[b] || 0) - (counts[a] || 0)).map(c => `<div class="fx-row">
         <label>1 ${c}<small>${FX_SYM[c]}${counts[c] ? `・${counts[c]} 筆委託` : ""}</small></label>
-        <input type="number" min="0" step="any" inputmode="decimal" data-fx="${c}" value="${rates[c] > 0 ? rates[c] : ""}" placeholder="例如 ${({JPY:"0.21",USD:"32",CNY:"4.4",KRW:"0.023",EUR:"35"})[c]}">
+        <input type="text" inputmode="decimal" autocomplete="off" aria-label="1 ${c} 等於多少台幣" data-fx="${c}" value="${rates[c] > 0 ? rates[c] : ""}" placeholder="例如 ${({JPY:"0.21",USD:"32",CNY:"4.4",KRW:"0.023",EUR:"35"})[c]}">
         <span>TWD</span></div>`).join("")
       + (counts["其他"] ? `<p class="exp-sub" style="margin:4px 0 0">另有 ${counts["其他"]} 筆「其他」幣別，請在各筆委託填寫實付台幣。</p>` : "");
     $("#fxErr").textContent = "";
@@ -899,12 +1319,12 @@
     const next = {};
     for (const inp of document.querySelectorAll("[data-fx]")){
       const v = inp.value.trim(); if (!v) continue;
-      const n = parseFloat(v);
+      const n = parseAmt(v);
       if (!isFinite(n) || n <= 0){ $("#fxErr").textContent = `${inp.dataset.fx} 的匯率要是大於 0 的數字。`; return; }
       next[inp.dataset.fx] = n;
     }
     $("#fxSave").disabled = true;
-    try { await ratesStore.save(next); rates = next; render(); $("#fxOverlay").classList.remove("show"); toast("匯率已更新"); }
+    try { await ratesStore.save(next); rates = next; render(); if (form) updateTwdField(); $("#fxOverlay").classList.remove("show"); toast("匯率已更新"); }
     catch(_){ $("#fxErr").textContent = "儲存失敗，請再試一次。"; }
     finally { $("#fxSave").disabled = false; }
   };
@@ -913,19 +1333,22 @@
   let delTarget = null;
   function askDelete(rec){
     if (!rec) return; delTarget = rec;
-    $("#confirmText").textContent = `${rec.date}・${rec.artist}・${fmtAmount(rec.amount, rec.currency)}（含 ${(rec.images||[]).length} 張插圖，刪除後無法復原）`;
+    $("#confirmText").textContent = `${rec.date}・${rec.artist}・${fmtAmount(rec.amount, rec.currency)}${(rec.images||[]).length ? `（含 ${rec.images.length} 張插圖）` : ""}。刪除後 10 秒內可以按「復原」。`;
     $("#confirmOverlay").classList.add("show");
   }
   $("#confirmNo").onclick = () => $("#confirmOverlay").classList.remove("show");
+  // 刪除後先留著插圖 10 秒，按「復原」就能救回來
   $("#confirmYes").onclick = async () => {
-    const rec = delTarget; if (!rec) return;
-    $("#confirmYes").disabled = true;
-    try {
-      await col.doc(rec.id).delete();
-      for (const id of rec.images || []){ try { await assets?.delete(id); } catch(e){} }
-      toast("已刪除");
-    } catch(e){ toast("刪除失敗，請再試一次"); }
-    $("#confirmYes").disabled = false; $("#confirmOverlay").classList.remove("show"); delTarget = null;
+    const rec = delTarget; if (!rec) return; delTarget = null;
+    $("#confirmOverlay").classList.remove("show");
+    try { await col.doc(rec.id).delete(); } catch(_){ return toast("刪除失敗，請再試一次"); }
+    let undone = false;
+    const purge = setTimeout(async () => { if (!undone) for (const id of rec.images || []){ if (records.some(r => (r.images || []).includes(id))) continue; try { await assets.delete(id); } catch(_){} } }, 11000);
+    toast("已刪除", 10000, {label: "復原", fn: async () => {
+      undone = true; clearTimeout(purge);
+      const {id, ...data} = rec;
+      try { await col.doc(id).set(data); toast("已復原"); } catch(_){ toast("復原失敗，請再試一次"); }
+    }});
   };
 
   // ---------- 匯出 ----------
@@ -945,6 +1368,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000);
   }
+  let cancelWait = null;        // 正在等使用者按「分享／下載」時，關掉視窗＝取消
   function save(filename, data){
     const ext = filename.split(".").pop().toLowerCase();
     const type = MIME[ext] || "application/octet-stream";
@@ -976,7 +1400,7 @@
     setTimeout(() => box.scrollIntoView({behavior:"smooth", block:"center"}), 50);
     return new Promise(resolve => {
       const done = (ok) => {
-        box.hidden = true; shareBtn.onclick = dl.onclick = cancel.onclick = null;
+        box.hidden = true; shareBtn.onclick = dl.onclick = cancel.onclick = null; cancelWait = null;
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         resolve(ok);
       };
@@ -986,6 +1410,7 @@
       };
       dl.onclick = () => setTimeout(() => done(true), 400);
       cancel.onclick = () => done(false);
+      cancelWait = () => done(false);
     });
   }
   const stamp = () => today();
@@ -1010,44 +1435,44 @@
       }
       return "data:image/gif;base64," + await blobToB64(g);
     }
-    const bmp = await loadBitmap(await readImage(id));
+    const bmp = await loadBitmap(raw);
     const max = 1400, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas"); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
     const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(bmp,0,0,c.width,c.height);
     if (wmSettings.export) drawWatermark(ctx, 0, 0, c.width, c.height, wmTextFor(r), wmSettings.opacity, 0);   // HTML 也加浮水印
-    return c.toDataURL("image/jpeg", 0.85);
+    const url = c.toDataURL("image/jpeg", 0.85); c.width = c.height = 0;
+    return url;
   }
 
   async function exportHtml(progress){
     const rs = visibleRecords();
     const btn = { set textContent(t){ progress(t); } };
+    const parts = []; let lost = 0;
     const total = rs.reduce((n,r)=>n+(r.images||[]).length,0); let done = 0;
-    try {
-      const totals = {}; rs.forEach(r => { const c=r.currency||"TWD"; totals[c]=(totals[c]||0)+(Number(r.amount)||0); });
-      let body = "";
+    {
       for (const r of rs){
         let imgs = "";
         for (const id of r.images || []){
           btn.textContent = `整理插圖 ${++done}/${total}…`;
-          try { imgs += `<img src="${await imgToDataUrl(id, r)}" alt="">`; } catch(e){}
+          try { imgs += `<img src="${await imgToDataUrl(id, r)}" alt="">`; } catch(e){ lost++; }
         }
-        body += `<section><div class="h"><b>繪師：${esc(r.artist)}</b><span>${esc(fmtAmount(r.amount, r.currency))}</span></div>
+        parts.push(new Blob([`<section><div class="h"><b>繪師：${esc(r.artist)}</b><span>${esc(fmtAmount(r.amount, r.currency))}</span></div>
           <div class="m">${esc(r.date)}${r.title?`・${esc(r.title)}`:""}${isTWD(r) ? "" : `<span class="t">${esc(twdNote(r))}</span>`}</div>
-          ${r.notes?`<p>${esc(r.notes)}</p>`:""}${imgs?`<div class="g">${imgs}</div>`:""}</section>`;
+          ${r.notes?`<p>${esc(r.notes)}</p>`:""}${imgs?`<div class="g">${imgs}</div>`:""}</section>`]));
       }
       const label = {"date-desc":"日期新到舊","date-asc":"日期舊到新","amt-desc":"金額高到低","amt-asc":"金額低到高"}[sortKey];
-      const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>委託紀錄 ${stamp()}</title>
+      const htmlHead = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>委託紀錄 ${stamp()}</title>
 <style>body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#f6f1e8;color:#2b2622;margin:0;padding:24px;line-height:1.55}
 .w{max-width:860px;margin:0 auto}h1{font-family:"Noto Serif TC",serif;margin:0 0 4px}.s{color:#7c7168;margin:0 0 20px}
 section{background:#fffdf8;border:1px solid #e4dacb;border-radius:14px;padding:14px 16px;margin-bottom:14px;break-inside:avoid}
 .h{display:flex;justify-content:space-between;font-size:17px}.t{float:right;color:#2b2622;font-weight:500}.h span{color:#c2553a;font-weight:700}.m{color:#7c7168;font-size:14px}
-p{white-space:pre-wrap;margin:6px 0 0;font-size:14px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font-size:14px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
 .g img{width:100%;border-radius:8px;display:block}</style></head><body><div class="w">
-<h1>委託紀錄</h1><p class="s">匯出日期 ${stamp()}・共 ${rs.length} 筆・依${label}排列・台幣累計 ${esc(fmtTWD(twdTotals(rs).sum))}${twdTotals(rs).missing ? `（另有 ${twdTotals(rs).missing} 筆未換算）` : ""}</p>
-${body}</div></body></html>`;
-      btn.textContent = "準備下載…";
-      await save(`委託紀錄_${stamp()}.html`, new Blob([html], {type:"text/html"}));
-    } finally {}
+<h1>委託紀錄</h1><p class="s">匯出日期 ${stamp()}・共 ${rs.length} 筆・依${label}排列・台幣累計 ${esc(fmtTWD(twdTotals(rs).sum))}${twdTotals(rs).missing ? `（另有 ${twdTotals(rs).missing} 筆未換算）` : ""}</p>`;
+      progress("");
+      if (lost) toast(`有 ${lost} 張插圖讀不到，沒有放進檔案`, 5000);
+      await save(`委託紀錄_${stamp()}.html`, new Blob([htmlHead, ...parts, "</div></body></html>"], {type:"text/html"}));
+    }
   }
   // ---------- 匯出：圖片 / PDF（畫在 canvas 上）----------
   const CW = 1080, PAD = 56, CP = 34, TG = 14;
@@ -1058,11 +1483,12 @@ ${body}</div></body></html>`;
   const INNER = CW - PAD*2 - CP*2;
 
   async function ensureFonts(text){
+    // 網路很慢時最多等 4 秒，等不到就用手機內建的字型，不會一直卡在「準備中」
     try {
-      await Promise.all([
+      await Promise.race([new Promise(r => setTimeout(r, 4000)), Promise.all([
         document.fonts.load(`700 36px "Noto Sans TC"`, text), document.fonts.load(`400 26px "Noto Sans TC"`, text),
         document.fonts.load(`900 36px "Noto Serif TC"`, text)
-      ]);
+      ])]);
     } catch(_){}
   }
 
@@ -1073,8 +1499,8 @@ ${body}</div></body></html>`;
       let line = "";
       for (const tk of tokens(para)){
         const test = line + tk;
-        if (ctx.measureText(test).width > maxW && line){
-          out.push(line.trimEnd()); line = tk.trimStart();
+        if (ctx.measureText(test).width > maxW){
+          if (line) out.push(line.trimEnd()); line = tk.trimStart();
           // 單一超長字串
           while (ctx.measureText(line).width > maxW && line.length > 1){
             let i = line.length; while (i > 1 && ctx.measureText(line.slice(0,i)).width > maxW) i--;
@@ -1107,9 +1533,9 @@ ${body}</div></body></html>`;
     ctx.restore();
   }
 
-  async function loadForExport(id){
+  async function loadForExport(id, max = 1100){
     const im = await loadBitmap(await readImage(id));
-    const max = 1100, s = Math.min(1, max / Math.max(im.width, im.height));
+    const s = Math.min(1, max / Math.min(im.width, im.height), 2200 / Math.max(im.width, im.height));
     const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width*s)); c.height = Math.max(1, Math.round(im.height*s));
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     return c;
@@ -1134,19 +1560,21 @@ ${body}</div></body></html>`;
       const budget = pageMaxH - PAD*2 - h - CP - 10;  // 一張卡片必須放得進一頁
       if (n === 1){
         const b = bmps[0];
-        const ih = Math.max(200, Math.min(INNER * (b ? b.height/b.width : 0.75), 1000, budget));
-        L.parts.push({k:"imgs", y:h, cells:[{img:b, x:0, y:0, w:INNER, h:ih}]}); h += ih;
+        // 單張插圖一定完整顯示：太長的直幅圖會縮小置中，不裁掉上下
+        const ratio = b ? b.height / b.width : 0.75;
+        const ih = Math.max(60, Math.min(INNER * ratio, 1200, budget)), iw = Math.min(INNER, ih / ratio);
+        L.parts.push({k:"imgs", y:h, cells:[{img:b, x:(INNER - iw) / 2, y:0, w:iw, h:ih}]}); h += ih;
       } else {
         const cols = n === 2 || n === 4 ? 2 : 3;
         const s = (INNER - (cols-1)*TG) / cols;
         let rows = Math.ceil(n / cols);
         const maxRows = Math.max(1, Math.floor((budget + TG) / (s + TG)));
         let more = 0;
-        if (rows > maxRows){ rows = maxRows; more = n - (rows*cols - 1); }
+        if (rows > maxRows){ rows = maxRows; more = n - (rows*cols - 1); }   // 最後一格寫「還有幾張」
         const shown = more ? rows*cols : n;
         const cells = [];
         for (let i = 0; i < shown; i++){
-          cells.push({img:bmps[i], x:(i%cols)*(s+TG), y:Math.floor(i/cols)*(s+TG), w:s, h:s, more: (more && i === shown-1) ? more + 1 : 0});
+          cells.push({img:bmps[i], x:(i%cols)*(s+TG), y:Math.floor(i/cols)*(s+TG), w:s, h:s, more: (more && i === shown-1) ? more : 0});
         }
         L.parts.push({k:"imgs", y:h, cells}); h += rows*s + (rows-1)*TG;
       }
@@ -1214,7 +1642,18 @@ ${body}</div></body></html>`;
     return out;
   }
 
-  function drawRecord(ctx, L, y0, wm){
+  function drawCell(ctx, L, c, img, X, Y, wm){
+    drawCover(ctx, img, X, Y, c.w, c.h, 14);
+    if (wm && img) drawWatermark(ctx, X, Y, c.w, c.h, wmTextFor(L.r), wm.opacity, 14);
+    if (!img){ ctx.fillStyle = PC.muted; ctx.font = `400 24px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("讀不到這張圖", X + c.w/2, Y + c.h/2); ctx.textAlign = "left"; ctx.textBaseline = "top"; }
+    if (c.more){
+      ctx.save(); rr(ctx, X, Y, c.w, c.h, 14); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = `700 44px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(`+${c.more}`, X + c.w/2, Y + c.h/2); ctx.restore(); ctx.textBaseline = "top";
+    }
+  }
+  // later：匯出整份清單時，插圖先不畫，回傳位置，之後一張一張讀進來畫（省記憶體）
+  function drawRecord(ctx, L, y0, wm, later){
     const x0 = PAD;
     ctx.save();
     ctx.shadowColor = "rgba(60,40,20,.08)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
@@ -1236,13 +1675,7 @@ ${body}</div></body></html>`;
         ctx.fillStyle = p.color; ctx.font = p.font; p.lines.forEach((ln,i) => ctx.fillText(ln, ix, y + i*p.lh));
       } else if (p.k === "imgs"){
         for (const c of p.cells){
-          drawCover(ctx, c.img, ix + c.x, y + c.y, c.w, c.h, 14);
-          if (wm && c.img) drawWatermark(ctx, ix + c.x, y + c.y, c.w, c.h, wmTextFor(L.r), wm.opacity, 14);
-          if (c.more){
-            ctx.save(); rr(ctx, ix+c.x, y+c.y, c.w, c.h, 14); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fill();
-            ctx.fillStyle = "#fff"; ctx.font = `700 44px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(`+${c.more}`, ix + c.x + c.w/2, y + c.y + c.h/2); ctx.restore(); ctx.textBaseline = "top";
-          }
+          if (later) later.push({L, c, X: ix + c.x, Y: y + c.y}); else drawCell(ctx, L, c, c.img, ix + c.x, y + c.y, wm);
         }
       }
     }
@@ -1251,9 +1684,9 @@ ${body}</div></body></html>`;
   function headerBlock(ctx, rs){
     const totals = {}; rs.forEach(r => { const c=r.currency||"TWD"; totals[c]=(totals[c]||0)+(Number(r.amount)||0); });
     const label = {"date-desc":"日期新到舊","date-asc":"日期舊到新","amt-desc":"金額高到低","amt-asc":"金額低到高"}[sortKey];
-    const artistF = $("#artistFilter").value;
+    const artistF = $("#artistFilter").value, yearF = $("#yearFilter").value, qF = $("#search").value.trim();
     ctx.font = `400 26px ${SANS}`;
-    const sub = wrap(ctx, `匯出日期 ${today()}・共 ${rs.length} 筆・依${label}排列${artistF ? `・繪師：${artistF}` : ""}${gifOnly ? "・只含 GIF 動圖" : ""}`, CW-PAD*2, 2);
+    const sub = wrap(ctx, `匯出日期 ${today()}・共 ${rs.length} 筆・依${label}排列${yearF ? `・${yearF} 年` : ""}${artistF ? `・繪師：${artistF}` : ""}${qF ? `・搜尋「${qF}」` : ""}${gifOnly ? "・只含 GIF 動圖" : ""}`, CW-PAD*2, 2);
     ctx.font = `900 40px ${SERIF}`;
     const tt = twdTotals(rs);
     const tot = wrap(ctx, "台幣累計 " + fmtTWD(tt.sum) + (tt.missing ? `（另有 ${tt.missing} 筆未換算）` : ""), CW-PAD*2, 3);
@@ -1265,63 +1698,72 @@ ${body}</div></body></html>`;
     }};
   }
 
-  // 產生頁面（每頁一個 canvas）
-  async function renderPages(mode, withImages, progress){
+  // 產生頁面：先算好版面，再一頁一頁畫、畫完就轉成 JPG 並釋放記憶體（紀錄很多、插圖很多也不會當掉）
+  async function renderPages(mode, withImages, progress, quality){
     const rs = visibleRecords();
-    await ensureFonts("委託紀錄匯出日期共筆依排列繪師累計…+／0123456789" + rs.map(r => [r.artist,r.title,r.notes,r.date,fmtAmount(r.amount,r.currency),twdNote(r)].join("")).join("") + "台幣實付未換算設定匯率約");
+    progress("準備字型…");
+    await ensureFonts("委託紀錄匯出日期共筆依排列繪師累計…+／0123456789讀不到這張圖" + rs.map(r => [r.artist,r.title,r.notes,r.date,fmtAmount(r.amount,r.currency),twdNote(r)].join("")).join("") + "台幣實付未換算設定匯率約");
     const pageMaxH = mode === "pdf" ? PDF_H : IMG_MAX_H;
     const total = withImages ? rs.reduce((n,r)=>n+(r.images||[]).length,0) : 0; let done = 0;
     const meas = document.createElement("canvas").getContext("2d");
-    const blocks = [];
-    for (const r of rs){
-      const bmps = [];
-      if (withImages) for (const id of r.images || []){
-        progress(`整理插圖 ${++done}/${total}…`);
-        try { bmps.push(await loadForExport(id)); } catch(_){ bmps.push(null); }
-      }
-      blocks.push(layoutRecord(meas, r, bmps, pageMaxH));
-    }
-    progress("排版中…");
     const head = headerBlock(meas, rs);
     const GAP = 26, FOOT = mode === "pdf" ? 50 : 0;
-    // 分頁
     const pages = []; let cur = {items:[], h:PAD + head.h, head:true};
-    for (const b of blocks){
+    for (const r of rs){
+      const dims = [];
+      if (withImages) for (const id of r.images || []){
+        progress(`計算版面 ${++done}/${total}…`);
+        let o = {id, width: 4, height: 3}; try { const t = await getThumb(id); o = {id, width: t.w, height: t.h}; } catch(_){}
+        dims.push(o);
+      }
+      let b = layoutRecord(meas, r, dims, pageMaxH);
       if (cur.items.length && cur.h + b.h + PAD + FOOT > pageMaxH){ pages.push(cur); cur = {items:[], h:PAD}; }
+      // 第一頁上面有標題，空間比較小：放不下就把插圖縮小一點，不會被切掉
+      if (!cur.items.length && cur.h + b.h + PAD + FOOT > pageMaxH) b = layoutRecord(meas, r, dims, pageMaxH - (cur.h - PAD) - FOOT);
       cur.items.push(b); cur.h += b.h + GAP;
     }
     pages.push(cur);
-    const canvases = [];
-    pages.forEach((pg, pi) => {
-      const H = mode === "pdf" ? PDF_H : Math.min(IMG_MAX_H, Math.round(pg.h - GAP + PAD + 40));
-      const c = document.createElement("canvas"); c.width = CW; c.height = H;
-      const ctx = c.getContext("2d");
+    const out = []; done = 0;
+    const wm = wmSettings.export ? {opacity: wmSettings.opacity} : null;
+    const c = document.createElement("canvas"); c.width = CW;
+    for (let pi = 0; pi < pages.length; pi++){
+      const pg = pages[pi], H = mode === "pdf" ? PDF_H : Math.min(IMG_MAX_H, Math.round(pg.h - GAP + PAD + 40));
+      c.height = H;
+      const ctx = c.getContext("2d"), later = [];
       ctx.fillStyle = PC.paper; ctx.fillRect(0,0,CW,H);
       let y = PAD;
       if (pg.head){ head.draw(ctx, y); y += head.h; }
-      for (const b of pg.items){ drawRecord(ctx, b, y, wmSettings.export ? {opacity: wmSettings.opacity} : null); y += b.h + GAP; }
+      for (const b of pg.items){ drawRecord(ctx, b, y, wm, later); y += b.h + GAP; }
+      for (const it of later){
+        progress(`畫插圖 ${Math.min(++done, total)}/${total}（第 ${pi+1}/${pages.length} 頁）…`);
+        let im = null; try { im = await loadForExport(it.c.img.id, Math.max(it.c.w, it.c.h) * 1.5); } catch(_){}
+        drawCell(ctx, it.L, it.c, im, it.X, it.Y, wm);
+        if (im) im.width = im.height = 0;
+      }
       ctx.fillStyle = PC.muted; ctx.font = `400 22px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
       ctx.fillText(pages.length > 1 ? `委託紀錄簿・${pi+1} / ${pages.length}` : "委託紀錄簿", CW/2, H - 26);
       ctx.textAlign = "left";
-      canvases.push(c);
-    });
-    return canvases;
+      out.push({blob: await toJpeg(c, quality), width: CW, height: H});
+      progress(`完成第 ${pi+1}/${pages.length} 頁…`);
+    }
+    c.width = c.height = 0;
+    return out;
   }
 
   const toJpeg = (c, q = 0.9) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", q));
 
   // 手寫最小 PDF（每頁一張 JPEG）
-  async function buildPdf(canvases){
+  async function buildPdf(pages){
     const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
     const push = (x) => { const u = typeof x === "string" ? enc.encode(x) : x; chunks.push(u); len += u.length; };
     const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push(`\nendobj\n`); };
-    const PW = 595.28, PH = 841.89, n = canvases.length;
+    const PW = 595.28, PH = 841.89, n = pages.length;
     push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
     const kids = []; for (let i = 0; i < n; i++) kids.push(`${3 + i*3} 0 R`);
     obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
     obj(2, () => push(`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${n} >>`));
     for (let i = 0; i < n; i++){
-      const c = canvases[i], jpg = new Uint8Array(await (await toJpeg(c, 0.88)).arrayBuffer());
+      const c = pages[i], jpg = new Uint8Array(await c.blob.arrayBuffer());
       const p = 3 + i*3;
       const content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
       obj(p, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
@@ -1384,7 +1826,7 @@ ${body}</div></body></html>`;
     box.hidden = false;
     setTimeout(() => box.scrollIntoView({behavior: "smooth", block: "center"}), 50);
     return new Promise(resolve => {
-      const done = (v) => { box.hidden = true; shareBtn.onclick = $("#multiZip").onclick = $("#multiEach").onclick = $("#multiCancel").onclick = null; resolve(v); };
+      const done = (v) => { box.hidden = true; cancelWait = null; shareBtn.onclick = $("#multiZip").onclick = $("#multiEach").onclick = $("#multiCancel").onclick = null; resolve(v); };
       shareBtn.onclick = async () => {
         try {
           await navigator.share({files: files.map(f => new File([f.blob], f.name, {type: "image/jpeg"}))});
@@ -1394,11 +1836,12 @@ ${body}</div></body></html>`;
       $("#multiZip").onclick = () => done("zip");
       $("#multiEach").onclick = () => done("each");
       $("#multiCancel").onclick = () => done(null);
+      cancelWait = () => done(null);
     });
   }
 
   // ================= GIF 動圖工具（讀取每一格、重新製作會動的 GIF）=================
-  const GifKit = (() => {
+  const makeGifKit = () => {
     // ---- 解碼 ----
     function lzwDecode(minCodeSize, data, pixelCount){
       const out = new Uint8Array(pixelCount);
@@ -1737,10 +2180,43 @@ ${body}</div></body></html>`;
       return parse(u);
     }
     return {parse, load, player, encoder};
-  })();
+  };
+  const GifKit = makeGifKit();
+  // 在背景（Worker）編碼 GIF；瀏覽器不支援時就在原地做
+  function gifEncoder(W, H){
+    let w = null;
+    try {
+      const src = `const K = (${makeGifKit})(); let e; onmessage = (m) => { const d = m.data; try { if (d.init){ e = K.encoder(d.init[0], d.init[1]); } else if (d.end){ const b = e.finish(); postMessage({done: b}); } else { e.add(new Uint8ClampedArray(d.buf), d.delay); postMessage({ok: 1}); } } catch(err){ postMessage({err: String(err)}); } };`;
+      const url = URL.createObjectURL(new Blob([src], {type: "text/javascript"}));
+      w = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch(_){ w = null; }
+    if (!w){
+      const e = GifKit.encoder(W, H);
+      return {async add(rgba, delay){ e.add(rgba, delay); await new Promise(r => setTimeout(r, 0)); }, async finish(){ return e.finish(); }, stop(){}};
+    }
+    let waiting = 0, wake = null, end = null, fail = null;
+    w.onmessage = (m) => { if (m.data.err) fail = new Error(m.data.err); if (m.data.done && end){ end(m.data.done); w.terminate(); } waiting--; if (wake){ const f = wake; wake = null; f(); } };
+    w.onerror = (e) => { fail = new Error("worker"); if (wake){ const f = wake; wake = null; f(); } if (end) end(null); };
+    w.postMessage({init: [W, H]});
+    return {
+      async add(rgba, delay){
+        while (waiting >= 2 && !fail) await new Promise(r => { wake = r; });   // 最多先送兩格，免得佔太多記憶體
+        if (fail){ w.terminate(); throw fail; }
+        const buf = rgba.slice().buffer; waiting++; w.postMessage({buf, delay}, [buf]);
+        await new Promise(r => setTimeout(r, 0));
+      },
+      async finish(){
+        while (waiting > 0 && !fail) await new Promise(r => { wake = r; });
+        if (fail){ w.terminate(); throw fail; }
+        const b = await new Promise(r => { end = r; w.postMessage({end: 1}); });
+        if (!b) throw new Error("worker"); return b;
+      },
+      stop(){ w.terminate(); }
+    };
+  }
 
   // 一張 GIF → 每一格加上浮水印（或其他處理）→ 重新做成會動的 GIF
-  async function transformGif(blob, drawFrame, maxSide = 1600){
+  async function transformGif(blob, drawFrame, maxSide = 1600, isStale = () => false){
     const gif = await GifKit.load(blob);
     if (gif.frames.length < 2) return null;
     const s = Math.min(1, maxSide / Math.max(gif.width, gif.height));
@@ -1758,10 +2234,10 @@ ${body}</div></body></html>`;
       drawFrame(dctx, W, H);
       return dctx.getImageData(0, 0, W, H).data;
     };
-    const enc = GifKit.encoder(W, H);
+    const enc = gifEncoder(W, H);
     for (let i = 0; i < gif.frames.length; i++){
-      enc.add(render(), gif.frames[i].delay);
-      if (i % 8 === 7) await new Promise(r => setTimeout(r, 0));   // 讓畫面不要卡住
+      if (isStale()){ enc.stop(); return null; }
+      await enc.add(render(), gif.frames[i].delay);
     }
     src.width = src.height = dst.width = dst.height = 0;
     return enc.finish();
@@ -1777,7 +2253,7 @@ ${body}</div></body></html>`;
     await ensureFonts("繪師：委託紀錄簿 by 懧雃…" + [r.artist, r.title, r.notes, r.date, fmtAmount(r.amount, r.currency), twdNote(r)].join(""));
     const meas = document.createElement("canvas").getContext("2d");
     const rr = {...r, notes: opts.notes ? r.notes : "", _hideAmount: !opts.amount};
-    const L = layoutRecord(meas, rr, shareBmps, IMG_MAX_H);
+    const L = layoutRecord(meas, rr, opts.bmps, IMG_MAX_H);
     const H = PAD + L.h + 84;
     const c = document.createElement("canvas"); c.width = CW; c.height = H;
     const ctx = c.getContext("2d");
@@ -1842,11 +2318,11 @@ ${body}</div></body></html>`;
       return octx.getImageData(0, 0, OUT_W, OUT_H).data;
     };
     // 每一格各自挑顏色（GIF 每格最多 256 色），色差最小
-    const enc = GifKit.encoder(OUT_W, OUT_H);
+    const enc = gifEncoder(OUT_W, OUT_H);
     for (let k = 0; k < times.length; k++){
       const t = times[k], next = k + 1 < times.length ? times[k + 1] : total;
-      enc.add(frameAt(t), Math.max(20, next - t));
-      if (k % 6 === 5){ await new Promise(res => setTimeout(res, 0)); if (isStale()) return null; }
+      if (isStale()){ enc.stop(); return null; }
+      await enc.add(frameAt(t), Math.max(20, next - t));
     }
     card.width = card.height = outC.width = outC.height = 0;
     return enc.finish();
@@ -1874,12 +2350,13 @@ ${body}</div></body></html>`;
   }
 
   async function refreshSharePreview(){
-    if (!shareRec || !shareBmps) return;
+    const r = shareRec, bmps = shareBmps; if (!r || !bmps) return;
     const my = ++shareToken;
-    const c = await renderShareCard(shareRec, {amount: $("#shAmount").checked, notes: $("#shNotes").checked});
+    const c = await renderShareCard(r, {amount: $("#shAmount").checked, notes: $("#shNotes").checked, bmps});
+    if (my !== shareToken || shareRec !== r) return;
     const blob = await toJpeg(c, 0.92); c.width = c.height = 0;
-    if (my !== shareToken) return;
-    shareCardFile = {name: `委託_${safeName(shareRec.title || shareRec.artist)}_${shareRec.date}.jpg`, blob};
+    if (my !== shareToken || shareRec !== r) return;
+    shareCardFile = {name: `委託_${safeName(r.title || r.artist)}_${r.date}.jpg`, blob};
     const box = $("#sharePreview"), old = box.querySelector("img");
     if (old && old.src.startsWith("blob:")) URL.revokeObjectURL(old.src);
     box.innerHTML = `<img alt="分享預覽" src="${URL.createObjectURL(blob)}">`;
@@ -1889,7 +2366,7 @@ ${body}</div></body></html>`;
   }
   async function openShare(r){
     if (!r) return;
-    shareRec = r; shareBmps = null; shareCardFile = null; shareOrigFiles = null;
+    closeShare(); shareRec = r;
     $("#sharePreview").innerHTML = `<div class="ph">準備預覽中…</div>`;
     $("#shareProg").textContent = "";
     const imgs = r.images || [];
@@ -1901,9 +2378,9 @@ ${body}</div></body></html>`;
     $("#shAnimWrap").hidden = !shareHasGif(r);
     $("#shareOverlay").classList.add("show");
     // 先準備好檔案，按下分享時才能立刻打開手機的分享選單
-    shareBmps = [];
-    for (const id of imgs){ try { shareBmps.push(await loadForExport(id)); } catch(_){ shareBmps.push(null); } }
-    if (shareRec !== r) return;
+    const bmps = [];
+    for (const id of imgs){ try { bmps.push(await loadForExport(id)); } catch(_){ bmps.push(null); } if (shareRec !== r) return; }
+    shareBmps = bmps;
     await refreshSharePreview();
     await prepareOrigFiles();
   }
@@ -1923,7 +2400,8 @@ ${body}</div></body></html>`;
           const text = wmTextFor(r), op = wmSettings.opacity;
           let animated = null;
           if (await gifFrames(b) > 1){
-            try { animated = await transformGif(b, (ctx, W, H) => drawWatermark(ctx, 0, 0, W, H, text, op, 0)); } catch(_){}
+            try { animated = await transformGif(b, (ctx, W, H) => drawWatermark(ctx, 0, 0, W, H, text, op, 0), 1600, () => my !== origToken || shareRec !== r); } catch(_){}
+            if (my !== origToken || shareRec !== r) return;
           }
           b = animated || await watermarkBlob(b, text, op);
         }
@@ -2013,8 +2491,15 @@ ${body}</div></body></html>`;
   $("#shAmount").addEventListener("change", refreshSharePreview);
   $("#shNotes").addEventListener("change", refreshSharePreview);
   $("#shAnim").addEventListener("change", refreshSharePreview);
-  $("#shareClose").onclick = () => { if (!shareBusy) { $("#shareOverlay").classList.remove("show"); shareRec = null; } };
-  $("#shareOverlay").addEventListener("mousedown", e => { if (e.target.id === "shareOverlay" && !shareBusy) { $("#shareOverlay").classList.remove("show"); shareRec = null; } });
+  function closeShare(){
+    $("#shareOverlay").classList.remove("show"); clearTimeout(animTimer); clearTimeout(wmTimer); clearTimeout(wmLiveTimer);
+    shareToken++; origToken++; shareBusy = false; shareRec = null; shareCardFile = null; shareOrigFiles = null;
+    (shareBmps || []).forEach(c => { if (c) c.width = c.height = 0; }); shareBmps = null;
+    const old = $("#sharePreview img"); if (old && old.src.startsWith("blob:")) URL.revokeObjectURL(old.src);
+    $("#sharePreview").innerHTML = ""; $("#shareProg").textContent = "";
+  }
+  $("#shareClose").onclick = closeShare;
+  $("#shareOverlay").addEventListener("mousedown", e => { if (e.target.id === "shareOverlay") closeShare(); });
 
   async function deliverFiles(files, zipName){
     if (IS_DESKTOP){
@@ -2052,21 +2537,11 @@ ${body}</div></body></html>`;
   });
 
   async function exportImage(progress){
-    const pages = await renderPages("img", $("#expWithImg").checked, progress);
+    const pages = await renderPages("img", $("#expWithImg").checked, progress, 0.9);
     const base = `委託紀錄_${today()}`;
-    if (pages.length === 1){
-      progress("");
-      await save(`${base}.jpg`, await toJpeg(pages[0], 0.9));
-      pages[0].width = pages[0].height = 0;
-      return;
-    }
-    const files = [];
-    for (let i = 0; i < pages.length; i++){
-      progress(`轉成圖片 ${i+1}/${pages.length}…`);
-      files.push({name: `${base}_${String(i+1).padStart(2, "0")}.jpg`, blob: await toJpeg(pages[i], 0.9)});
-      pages[i].width = pages[i].height = 0;   // 釋放記憶體
-    }
     progress("");
+    if (pages.length === 1){ await save(`${base}.jpg`, pages[0].blob); return; }
+    const files = pages.map((p, i) => ({name: `${base}_${String(i+1).padStart(2, "0")}.jpg`, blob: p.blob}));
     const how = await chooseMulti(files);
     if (how === "zip"){
       progress("打包中…");
@@ -2084,10 +2559,9 @@ ${body}</div></body></html>`;
     }
   }
   async function exportPdf(progress){
-    const pages = await renderPages("pdf", $("#expWithImg").checked, progress);
+    const pages = await renderPages("pdf", $("#expWithImg").checked, progress, 0.88);
     progress("產生 PDF…");
     const pdf = await buildPdf(pages);
-    pages.forEach(c => c.width = c.height = 0);
     progress("");
     await save(`委託紀錄_${today()}.pdf`, pdf);
   }
@@ -2101,15 +2575,21 @@ ${body}</div></body></html>`;
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return new Blob([u], {type});
   }
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch(_){ return null; } };
+  const lsSet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(_){} };
+  // 上次備份的時間點；之後新增或修改過的，就是「還沒備份」的
+  function lastBackupAt(){
+    const at = Number(lsGet("commission.lastBackupAt")); if (at > 0) return at;
+    const d = lsGet("commission.lastBackup"); return d ? new Date(d + "T23:59:59").getTime() || 0 : 0;
+  }
+  const unbacked = () => { const t = lastBackupAt(); return records.filter(r => (r.updatedAt || r.createdAt || 0) > t).length; };
+  function setBackupTime(ms){ lsSet("commission.lastBackupAt", String(ms)); const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); lsSet("commission.lastBackup", d.toISOString().slice(0, 10)); lsSet("commission.bkSnooze", null); }
   function lastBackupText(){
-    try { const t = localStorage.getItem("commission.lastBackup"); return t ? `這台裝置上次備份：${t}` : "這台裝置還沒有下載過備份"; } catch(_){ return ""; }
+    const t = lastBackupAt(), n = unbacked();
+    if (!t) return records.length ? "⚠️ 這台裝置還沒有下載過備份" : "";
+    return `上次備份：${lsGet("commission.lastBackup") || ""}` + (n ? `，之後有 ${n} 筆新增或修改還沒備份` : "，所有紀錄都備份好了 ✅");
   }
 
-  // 有插圖讀不到時先講清楚，避免拿到不完整的備份卻不知道
-  function confirmFailedImages(failed, total){
-    toast(`注意：${total} 張插圖中有 ${failed} 張讀取失敗，這份備份不包含那些圖`, 6000);
-    return true;
-  }
   // ---------- 備份（ZIP 格式：插圖直接以原檔放進壓縮檔，不轉成文字，省記憶體） ----------
   const BK_PART_LIMIT = 150 * 1024 * 1024;   // 每個備份檔最多約 150MB，太大就自動分成好幾個
   const EXT_OF = {"image/gif":"gif","image/png":"png","image/webp":"webp","image/jpeg":"jpg"};
@@ -2143,45 +2623,47 @@ ${body}</div></body></html>`;
   }
 
   async function exportBackup(progress){
+    const startedAt = Date.now();
     const all = [...records].sort((a,b) => String(a.date).localeCompare(String(b.date)));
     const total = all.reduce((n,r)=>n+(r.images||[]).length,0); let done = 0, failed = 0;
-    // 1. 讀出每筆的插圖（只拿檔案參照），依大小分組
-    const groups = []; let cur = {recs: [], files: [], size: 0};
+    // 1. 先量每張插圖多大，決定要分成幾個檔案（這一步不把圖留在記憶體）
+    const groups = []; let cur = {recs: [], size: 0};
     for (const rec of all){
-      const {id, images, ...data} = rec;
-      const imgs = [], files = []; let size = 0;
-      for (const aid of images || []){
-        progress(`讀取插圖 ${++done}/${total}…`);
-        try {
-          const b = await readImage(aid);
-          const type = OK_TYPES.includes(b.type) ? b.type : "image/jpeg";
-          const file = `images/${String(aid).replace(/[^A-Za-z0-9_-]/g, "")}.${EXT_OF[type] || "jpg"}`;
-          imgs.push({file, type}); files.push({name: file, blob: b}); size += b.size;
-        } catch(_){ failed++; }
-      }
-      if (cur.recs.length && cur.size + size > BK_PART_LIMIT){ groups.push(cur); cur = {recs: [], files: [], size: 0}; }
-      cur.recs.push({id, ...data, images: imgs}); cur.files.push(...files); cur.size += size;
+      let size = 0;
+      for (const aid of rec.images || []){ progress(`檢查插圖 ${++done}/${total}…`); try { size += (await readImage(aid)).size; } catch(_){ failed++; } }
+      if (cur.recs.length && cur.size + size > BK_PART_LIMIT){ groups.push(cur); cur = {recs: [], size: 0}; }
+      cur.recs.push(rec); cur.size += size;
     }
     groups.push(cur);
-    if (failed) confirmFailedImages(failed, total);
-    // 2. 每組做成一個 ZIP，逐一儲存
-    const stamp = today(), n = groups.length, exportedAt = new Date().toISOString();
+    // 2. 一次只處理一個檔案：讀圖 → 打包 → 存檔 → 釋放
+    const stamp = today(), n = groups.length, exportedAt = new Date(startedAt).toISOString();
     let saved = 0;
     for (let i = 0; i < n; i++){
-      const g = groups[i];
       progress(n > 1 ? `打包第 ${i+1}/${n} 個備份檔…` : "打包備份檔…");
+      const recs = [], files = [];
+      for (const {id, images, ...data} of groups[i].recs){
+        const imgs = [];
+        for (const aid of images || []){
+          try {
+            const b = await readImage(aid), type = OK_TYPES.includes(b.type) ? b.type : "image/jpeg";
+            const file = `images/${String(aid).replace(/[^A-Za-z0-9_-]/g, "")}.${EXT_OF[type] || "jpg"}`;
+            imgs.push({file, type, id: aid}); files.push({name: file, blob: b});
+          } catch(_){}
+        }
+        recs.push({id, ...data, images: imgs});
+      }
       const meta = {app: "commission-log", version: 2, exportedAt, part: i + 1, parts: n, total: all.length,
-        count: g.recs.length, rates, imageCount: g.files.length, imageFailed: failed, records: g.recs};
-      const zip = await makeZipLazy([{name: "backup.json", blob: new Blob([JSON.stringify(meta)], {type: "application/json"})}, ...g.files]);
-      progress(n > 1 ? `第 ${i+1}/${n} 個備份檔已準備好（${(zip.size/1048576).toFixed(1)} MB）` : "");
+        count: recs.length, rates, imageCount: files.length, imageFailed: failed, records: recs};
+      const zip = await makeZipLazy([{name: "backup.json", blob: new Blob([JSON.stringify(meta)], {type: "application/json"})}, ...files]);
+      progress(n > 1 ? `第 ${i+1}/${n} 個備份檔已準備好（${(zip.size/1048576).toFixed(1)} MB），每一個都要存` : "");
       const name = n > 1 ? `委託紀錄_備份_${stamp}_${i+1}of${n}.zip` : `委託紀錄_備份_${stamp}.zip`;
       if (!await save(name, zip)) break;
       saved++;
     }
     progress("");
     if (saved === n){
-      try { localStorage.setItem("commission.lastBackup", today()); } catch(_){}
-      $("#bkLast").textContent = lastBackupText();
+      setBackupTime(startedAt); backupReminder();
+      $("#bkLast").innerHTML = esc(lastBackupText()) + (failed ? `<br><b>⚠️ 有 ${failed} 張插圖讀不到，這份備份沒有包含它們。</b>如果你有更早的備份檔，請先留著，可以用它把圖補回來。` : "");
       toast(n > 1 ? `已備份 ${all.length} 筆紀錄（分成 ${n} 個檔案，還原時請一起選取）` : `已備份 ${all.length} 筆紀錄`, 4500);
     } else if (saved > 0){
       toast(`只存了 ${saved}/${n} 個備份檔，請再備份一次`, 4500);
@@ -2204,29 +2686,34 @@ ${body}</div></body></html>`;
       const nl = cd.getUint16(o + 28, true), xl = cd.getUint16(o + 30, true), cl = cd.getUint16(o + 32, true);
       const local = cd.getUint32(o + 42, true);
       const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + o + 46, nl));
-      map.set(name, {method, size, local});
+      if (!name.startsWith("__MACOSX/")) map.set(name, {method, size, local});
       o += 46 + nl + xl + cl;
     }
     return map;
   }
   async function zipEntryBlob(file, ent, type){
-    if (ent.method !== 0) throw new Error("compressed");
     const lh = new DataView(await file.slice(ent.local, ent.local + 30).arrayBuffer());
     const start = ent.local + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
-    return file.slice(start, start + ent.size, type);
+    const raw = file.slice(start, start + ent.size, type);
+    if (ent.method === 0) return raw;
+    // 有些手機、電腦會自動解壓縮；使用者重新壓縮過的檔案也要讀得懂
+    if (ent.method !== 8 || typeof DecompressionStream === "undefined") throw new Error("compressed");
+    return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()], {type});
   }
   // 把任一種備份檔讀成 {meta, records}；每張插圖給一個 getBlob()，用到時才讀
   async function loadBackupFile(f){
     const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
     if (head[0] === 0x50 && head[1] === 0x4b){   // "PK" → ZIP
       const idx = await readZipIndex(f);
-      const metaEnt = idx.get("backup.json"); if (!metaEnt) throw new Error("format");
+      const metaName = [...idx.keys()].find(k => k === "backup.json" || k.endsWith("/backup.json")); if (!metaName) throw new Error("format");
+      const metaEnt = idx.get(metaName), base = metaName.slice(0, -"backup.json".length);
       const j = JSON.parse(await (await zipEntryBlob(f, metaEnt, "application/json")).text());
       if (j?.app !== "commission-log" || !Array.isArray(j.records)) throw new Error("format");
       for (const r of j.records){
         r.images = (r.images || []).map(im => {
-          const ent = im && idx.get(im.file);
-          return ent ? {type: im.type, getBlob: () => zipEntryBlob(f, ent, im.type)} : null;
+          const ent = im && idx.get(base + im.file);
+          const aid = im && (im.id || String(im.file).replace(/^images\//, "").replace(/\.\w+$/, ""));
+          return ent ? {id: aid, type: im.type, getBlob: () => zipEntryBlob(f, ent, im.type)} : null;
         }).filter(Boolean);
       }
       return j;
@@ -2241,6 +2728,9 @@ ${body}</div></body></html>`;
   }
 
   let pendingRestore = null;
+  // 內容其實一樣（只是時間不同）就不用更新
+  const sameRecord = (a, b) => ["date","amount","currency","artist","title","notes"].every(k => String(a[k] ?? "") === String(b[k] ?? ""))
+    && String(a.twd ?? "") === String(b.twd ?? "") && (a.images || []).length === (b.images || []).length;
   $("#bkRestoreBtn").onclick = () => { if (!exporting) $("#bkFile").click(); };
   $("#bkFile").addEventListener("change", async e => {
     const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
@@ -2254,27 +2744,23 @@ ${body}</div></body></html>`;
         if (j.parts > 1){ partsTotal = j.parts; partsSeen.add(j.part); }
         if (j.imageFailed) failedNote = Math.max(failedNote, j.imageFailed);
         if (j.rates && typeof j.rates === "object") mergedRates = {...(mergedRates || {}), ...j.rates};
-        for (const r of j.records){ if (r && r.id && !all.has(String(r.id))) all.set(String(r.id), r); }
+        // 同一筆出現在好幾個備份檔裡：用最新的那一份
+        for (const r of j.records){ if (!r || !r.id) continue; const o = all.get(String(r.id)); if (!o || (r.updatedAt || 0) > (o.updatedAt || 0)) all.set(String(r.id), r); }
       }
       if (!all.size) throw new Error("format");
       const recs = [...all.values()];
-      // 備份裡的匯率：只補上目前沒設定的幣別
-      if (mergedRates){
-        const merged = {...rates}; let changed = false;
-        for (const c of FX_CURS){ const v = Number(mergedRates[c]); if (!(merged[c] > 0) && v > 0){ merged[c] = v; changed = true; } }
-        if (changed){ try { await ratesStore.save(merged); rates = merged; render(); } catch(_){} }
-      }
-      const have = new Set(records.map(r => String(r.id)));
-      const fresh = recs.filter(r => !have.has(String(r.id)));
-      // 已存在、但插圖全部顯示不出來的紀錄：用備份裡的插圖補回
       const byId = new Map(records.map(r => [String(r.id), r]));
-      const repair = [];
+      const fresh = recs.filter(r => !byId.has(String(r.id)));
+      // 已經在清單裡的：插圖不見的補回來；備份裡的內容比較新的（例如在另一台改過），可以選擇更新
+      const repair = [], newer = [];
       for (const r of recs){
         const cur = byId.get(String(r.id)); if (!cur) continue;
-        const working = (cur.images || []).filter(id => urlMap.has(id));
-        if ((r.images || []).length && !working.length) repair.push({r, cur});
+        const lost = (cur.images || []).filter(id => !imgKeys.has(id)), hasImg = (r.images || []).length > 0;
+        if ((r.updatedAt || 0) > (cur.updatedAt || 0) + 1000 && !sameRecord(r, cur)) newer.push({r, cur});
+        else if (hasImg && lost.some(id => r.images.some(im => im.id === id))) repair.push({r, cur, same: true});
+        else if (hasImg && lost.length === (cur.images || []).length) repair.push({r, cur, same: false});
       }
-      pendingRestore = {fresh, repair};
+      pendingRestore = {fresh, repair, newer, rates: mergedRates, when, complete: !(partsTotal > 1 && partsSeen.size < partsTotal)};
       const imgTotal = recs.reduce((n,r) => n + (r.images || []).length, 0);
       const whenStr = when ? new Date(when).toLocaleString("zh-TW") : "未知";
       const lines = [`備份時間：${esc(whenStr)}`, `${files.length > 1 ? `選了 ${files.length} 個備份檔，` : ""}共 ${recs.length} 筆紀錄、${imgTotal} 張插圖。`];
@@ -2283,10 +2769,11 @@ ${body}</div></body></html>`;
       if (!imgTotal) lines.push(`⚠️ 這些備份檔裡沒有任何插圖，只能還原文字明細。${failedNote ? `（備份時有 ${failedNote} 張讀取失敗）` : ""}`);
       if (fresh.length) lines.push(`<b>${fresh.length} 筆</b>目前清單裡沒有，會被加回來。`);
       if (repair.length) lines.push(`<b>${repair.length} 筆</b>已在清單中但插圖顯示不出來，會用備份裡的插圖補回。`);
-      if (!fresh.length && !repair.length) lines.push("備份裡的紀錄和插圖目前都已在清單中，不需要還原。");
-      else lines.push("已存在且正常的紀錄不會重複新增，也不會被覆蓋。");
+      if (newer.length) lines.push(`<label class="chk" style="margin:6px 0;color:inherit"><input type="checkbox" id="bkNewer" checked> <span><b>${newer.length} 筆</b>在備份裡的內容比較新，更新成備份的版本</span></label>`);
+      if (!fresh.length && !repair.length && !newer.length) lines.push("✅ 備份裡的紀錄和插圖都已經在清單裡了，不需要還原。");
+      else lines.push("其他已經有的紀錄不會重複，也不會被改掉。");
       $("#bkInfo").innerHTML = lines.join("<br>");
-      $("#bkGo").hidden = !fresh.length && !repair.length;
+      $("#bkGo").hidden = !fresh.length && !repair.length && !newer.length;
       $("#bkConfirm").hidden = false;
       setProg("");
       $("#bkConfirm").scrollIntoView({behavior:"smooth", block:"center"});
@@ -2298,56 +2785,81 @@ ${body}</div></body></html>`;
   $("#bkCancel").onclick = () => { pendingRestore = null; $("#bkConfirm").hidden = true; };
   $("#bkGo").onclick = async () => {
     if (!pendingRestore || exporting || !col) return;
-    exporting = true; $("#bkGo").disabled = true; $("#bkCancel").disabled = true;
-    const {fresh: list, repair} = pendingRestore; let ok = 0, fixed = 0, imgFail = 0;
-    const total = [...list, ...repair.map(x => x.r)].reduce((n,r)=>n+(r.images||[]).length,0); let done = 0;
+    const useNewer = $("#bkNewer") ? $("#bkNewer").checked : false;
+    exporting = true; restoring = true; bulk++; $("#bkGo").disabled = true; $("#bkCancel").disabled = true;
+    lsSet("commission.restoring", String(Date.now()));
+    const {fresh, repair, newer, rates: bkRates, when, complete} = pendingRestore; let ok = 0, fixed = 0, upd = 0, imgFail = 0;
+    const wasEmpty = !records.length, upds = useNewer ? newer : [];
+    const total = [...fresh, ...repair.map(x => x.r), ...upds.map(x => x.r)].reduce((n,r)=>n+(r.images||[]).length,0); let done = 0;
+    // 插圖用原本的編號存回去：中斷後再還原一次也不會重複
+    async function putImage(im, keepId){
+      setProg(`還原插圖 ${++done}/${total}…`);
+      const type = OK_TYPES.includes(im.type) ? im.type : "image/jpeg";
+      const want = keepId && /^[A-Za-z0-9_-]{6,80}$/.test(im.id || "") ? im.id : null;
+      if (want && imgKeys.has(want)) { try { const b = await readImage(want); return {id: want, gif: await gifFrames(b) > 1}; } catch(_){} }
+      const raw = await im.getBlob(); if (!raw.size) throw new Error("empty");
+      const blob = raw.type === type ? raw : new Blob([raw], {type});
+      const res = await assets.upload(blob, {type, id: want});
+      return {id: res.id, gif: await gifFrames(blob) > 1};
+    }
     async function restoreImages(images){
       const ids = [], gifs = [];
       for (const im of images || []){
         if (!im || !im.getBlob) continue;
-        setProg(`還原插圖 ${++done}/${total}…`);
-        try {
-          const type = OK_TYPES.includes(im.type) ? im.type : "image/jpeg";
-          const raw = await im.getBlob();
-          const blob = raw.type === type ? raw : new Blob([raw], {type});
-          const res = await assets.upload(blob, {type});
-          urlMap.set(res.id, URL.createObjectURL(blob));   // 還原後立刻看得到
-          ids.push(res.id);
-          if (type === "image/gif" && await gifFrames(blob) > 1) gifs.push(res.id);
-        } catch(_){ imgFail++; }
+        try { const o = await putImage(im, true); ids.push(o.id); if (o.gif) gifs.push(o.id); } catch(e){ if (isFull(e)) throw e; imgFail++; }
       }
       return {ids, gifs};
     }
+    const cleanOf = (data, ids, gifs) => ({
+      date: /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? data.date : today(), amount: Number(data.amount) || 0, currency: String(data.currency || "TWD"),
+      twd: (data.twd !== null && data.twd !== undefined && data.twd !== "" && isFinite(Number(data.twd))) ? Number(data.twd) : null,
+      artist: String(data.artist || "").trim() || "不公開", title: String(data.title || ""), notes: String(data.notes || ""),
+      images: ids, gifs, createdAt: Number(data.createdAt) || Date.now(), updatedAt: Number(data.updatedAt) || Date.now(),
+    });
     try {
-      for (const {r, cur} of repair){
+      // 備份裡的匯率：只補上目前沒設定的幣別
+      if (bkRates){
+        const merged = {...rates}; let changed = false;
+        for (const c of FX_CURS){ const v = Number(bkRates[c]); if (!(merged[c] > 0) && v > 0){ merged[c] = v; changed = true; } }
+        if (changed){ try { await ratesStore.save(merged); rates = merged; } catch(_){} }
+      }
+      for (const {r, cur, same} of repair){
+        if (same){       // 只補不見的那幾張
+          let any = false;
+          for (const im of r.images){ if (!(cur.images || []).includes(im.id) || imgKeys.has(im.id)) continue; try { await putImage(im, true); any = true; } catch(e){ if (isFull(e)) throw e; imgFail++; } }
+          if (any) fixed++; continue;
+        }
         const {ids, gifs} = await restoreImages(r.images);
         if (!ids.length) continue;
         const {id, ...curData} = cur;
-        await col.doc(String(id)).set({...curData, images: ids, gifs, updatedAt: Date.now()});
+        await col.doc(String(id)).set({...curData, images: ids, gifs});
         fixed++;
       }
-      for (const r of list){
-        const {id, images, ...data} = r;
-        const {ids, gifs} = await restoreImages(images);
-        setProg(`寫入紀錄 ${ok+1}/${list.length}…`);
-        const clean = {
-          date: String(data.date || ""), amount: Number(data.amount) || 0, currency: String(data.currency || "TWD"),
-          twd: (data.twd !== null && data.twd !== undefined && data.twd !== "" && isFinite(Number(data.twd))) ? Number(data.twd) : null,
-          artist: String(data.artist || "").trim() || "不公開", title: String(data.title || ""), notes: String(data.notes || ""),
-          images: ids, gifs, createdAt: Number(data.createdAt) || Date.now(), updatedAt: Date.now(),
-        };
-        await col.doc(String(id)).set(clean);
+      for (const {r, cur} of upds){
+        const {ids, gifs} = await restoreImages(r.images);
+        if (ids.length < (r.images || []).length) continue;         // 圖沒補齊就先不動，免得更新後反而少圖
+        await col.doc(String(cur.id)).set(cleanOf(r, ids, gifs));
+        for (const x of (cur.images || []).filter(x => !ids.includes(x))){ try { await assets.delete(x); } catch(_){} }
+        upd++;
+      }
+      for (const r of fresh){
+        const {ids, gifs} = await restoreImages(r.images);
+        setProg(`寫入紀錄 ${ok+1}/${fresh.length}…`);
+        await col.doc(String(r.id)).set(cleanOf(r, ids, gifs));
         ok++;
       }
       setProg("");
-      const msg = [ok ? `已還原 ${ok} 筆` : "", fixed ? `補回 ${fixed} 筆的插圖` : ""].filter(Boolean).join("、") || "沒有需要還原的內容";
-      toast(imgFail ? `${msg}，有 ${imgFail} 張插圖失敗` : msg, 3500);
-      render();
+      if (wasEmpty && complete && when && !imgFail) setBackupTime(new Date(when).getTime());   // 剛從完整備份搬過來，不用馬上又提醒備份
+      const msg = [ok ? `已還原 ${ok} 筆` : "", fixed ? `補回 ${fixed} 筆的插圖` : "", upd ? `更新 ${upd} 筆` : ""].filter(Boolean).join("、") || "沒有需要還原的內容";
       $("#bkConfirm").hidden = true; pendingRestore = null;
+      if (imgFail) setProg(`${msg}。有 ${imgFail} 張插圖沒有成功，可以再選一次同一個備份檔補回來。`);
+      else { toast("✅ " + msg, 4000); $("#expOverlay").classList.remove("show"); }
     } catch(err){
-      setProg(err?.code === "quota_exceeded" ? `儲存空間已滿，已還原 ${ok} 筆。` : `還原中斷，已還原 ${ok} 筆。可再選一次同一個備份檔繼續（已還原的會自動略過，缺圖的會再補）。`);
+      setProg(isFull(err) ? `這台裝置的儲存空間滿了，已還原 ${ok} 筆。清出空間後，再選一次同一個備份檔就會接著還原。` : `還原中斷，已還原 ${ok} 筆。再選一次同一個備份檔就會接著還原（已經有的會自動略過）。`);
+      $("#bkConfirm").hidden = true; pendingRestore = null;
     } finally {
-      exporting = false; $("#bkGo").disabled = false; $("#bkCancel").disabled = false;
+      exporting = false; restoring = false; bulk--; lsSet("commission.restoring", null); render();
+      $("#bkGo").disabled = false; $("#bkCancel").disabled = false; $("#bkLast").textContent = lastBackupText();
       // 還原後清單有資料了，讓匯出按鈕可以按
       const n = visibleRecords().length;
       $("#expOpts").querySelectorAll("button").forEach(b => b.disabled = !n);
@@ -2357,7 +2869,7 @@ ${body}</div></body></html>`;
   };
 
   // 匯出面板
-  let exporting = false;
+  let exporting = false, restoring = false, cancelReq = false;
   const setProg = (t) => { $("#expProgress").textContent = t || ""; };
   $("#exportBtn").onclick = () => {
     const n = visibleRecords().length;
@@ -2372,6 +2884,7 @@ ${body}</div></body></html>`;
   // 同一個面板，分成「匯出」和「備份／還原」兩種模式
   const openSheetBase = $("#exportBtn").onclick;
   function openSheet(mode){
+    if (exporting) return toast("上一個動作還在收尾，請等一下再按");
     openSheetBase();
     syncExpWmUI();
     $("#expSection").hidden = mode !== "export";
@@ -2381,48 +2894,86 @@ ${body}</div></body></html>`;
   $("#exportBtn").onclick = () => openSheet("export");
   $("#backupBtn").onclick = () => openSheet("backup");
 
-  $("#expClose").onclick = () => { if (!exporting) $("#expOverlay").classList.remove("show"); };
-  $("#expOverlay").addEventListener("mousedown", e => { if (e.target.id === "expOverlay" && !exporting) $("#expOverlay").classList.remove("show"); });
+  // 關閉＝取消：正在做的匯出會停下來（還原除外，要等它做完）
+  function closeSheet(){
+    if (restoring) return toast("正在還原，請等一下，不要關掉 App");
+    if (cancelWait) cancelWait();
+    if (exporting) cancelReq = true;
+    $("#expOverlay").classList.remove("show");
+  }
+  const stepProg = (t) => { if (cancelReq) throw new Error("cancelled"); setProg(t); };
+  $("#expClose").onclick = closeSheet;
+  $("#expOverlay").addEventListener("mousedown", e => { if (e.target.id === "expOverlay") closeSheet(); });
   $("#expOverlay").addEventListener("click", async e => {
     const b = e.target.closest("button[data-exp]"); if (!b || exporting) return;
-    exporting = true; const btns = $("#expOverlay").querySelectorAll("button[data-exp]"); btns.forEach(x => x.disabled = true);
+    exporting = true; cancelReq = false; $("#saveReady").hidden = true; const btns = $("#expOverlay").querySelectorAll("button[data-exp]"); btns.forEach(x => x.disabled = true);
     try {
       const k = b.dataset.exp;
       if (k === "csv") await exportCsv();
-      else if (k === "html") await exportHtml(setProg);
-      else if (k === "img") await exportImage(setProg);
-      else if (k === "pdf") await exportPdf(setProg);
-      else if (k === "backup") await exportBackup(setProg);
+      else if (k === "html") await exportHtml(stepProg);
+      else if (k === "img") await exportImage(stepProg);
+      else if (k === "pdf") await exportPdf(stepProg);
+      else if (k === "backup") await exportBackup(stepProg);
       setProg("");
-    } catch(err){ console.error(err); setProg("匯出失敗，請再試一次（插圖很多時可取消勾選「包含插圖」）"); }
-    finally { exporting = false; btns.forEach(x => x.disabled = false); }
+    } catch(err){
+      if (cancelReq || err?.message === "cancelled") setProg("");
+      else { console.error(err); setProg(b.dataset.exp === "backup" ? "備份失敗，請再試一次。" : "匯出失敗，請再試一次（插圖很多時可以取消勾選「包含插圖」）"); }
+    } finally {
+      exporting = false; cancelReq = false;
+      const n = visibleRecords().length; btns.forEach(x => x.disabled = x.dataset.exp === "backup" ? !records.length : !n);
+    }
   });
 
   // ---------- 啟動（本機儲存版：資料只存在使用者自己的瀏覽器）----------
-  $("#addBtn").onclick = () => openForm(null);
+  // 上次有填到一半的新委託，就接著填，不會被蓋掉
+  function newRecord(){
+    const d = readDraft(); if (!d || d.id) return openForm(null);
+    setNotice(""); openForm(null, d); toast("接著上次還沒存完的內容；不要的話按「取消」", 4000);
+  }
+  $("#addBtn").onclick = newRecord;
   render();
 
   const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  let idb = null;
+  let idb = null, idbJob = null;
   const mem = new Map();       // id -> record（含 id）
-  const memImg = new Map();    // id -> Blob（IndexedDB 無法使用時的暫存）
-  const listeners = [];
+  const chan = "BroadcastChannel" in window ? new BroadcastChannel("commission-log") : null;
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-  function openIDB(){
+  function openOnce(){
     return new Promise((res, rej) => {
-      let rq;
-      try { rq = indexedDB.open("commission-log-local", 1); } catch(e){ return rej(e); }
+      let rq; const timer = setTimeout(() => rej(new Error("timeout")), 5000);
+      try { rq = indexedDB.open("commission-log-local", 1); } catch(e){ clearTimeout(timer); return rej(e); }
       rq.onupgradeneeded = () => { const d = rq.result; d.createObjectStore("records", {keyPath:"id"}); d.createObjectStore("images"); };
-      rq.onsuccess = () => res(rq.result);
-      rq.onerror = () => rej(rq.error);
-      rq.onblocked = () => rej(new Error("blocked"));
+      rq.onsuccess = () => {
+        clearTimeout(timer); const d = rq.result;
+        d.onclose = () => { if (idb === d) idb = null; };
+        d.onversionchange = () => { d.close(); if (idb === d) idb = null; };
+        res(d);
+      };
+      rq.onerror = () => { clearTimeout(timer); rej(rq.error); };
+      rq.onblocked = () => { clearTimeout(timer); rej(new Error("blocked")); };
     });
   }
-  function tx(store, mode, fn){
+  function openIDB(){
+    if (idb) return Promise.resolve(idb);
+    if (!idbJob) idbJob = openOnce().then(d => (idb = d)).finally(() => { idbJob = null; });
+    return idbJob;
+  }
+  function txOnce(d, store, mode, fn){
     return new Promise((res, rej) => {
-      const t = idb.transaction(store, mode), s = t.objectStore(store), r = fn(s);
-      t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      const t = d.transaction(store, mode), s = t.objectStore(store), r = fn(s);
+      t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error || r?.error); t.onabort = () => rej(t.error || r?.error || new Error("abort"));
     });
+  }
+  // iPhone 把 App 放到背景一陣子後，資料庫連線可能會斷掉：斷了就重新連線再做一次，不會變成「怎麼按都存不了」
+  async function tx(store, mode, fn){
+    for (let k = 0; ; k++){
+      try { return await txOnce(await openIDB(), store, mode, fn); }
+      catch(e){
+        if (k >= 2 || isFull(e) || e?.name === "DataError" || e?.name === "DataCloneError") throw e;
+        try { idb && idb.close(); } catch(_){} idb = null; await wait(120 * (k + 1));
+      }
+    }
   }
   // 圖片存成原始位元組＋格式；舊版存的是 Blob，兩種都讀得懂
   function storedToBlob(v){
@@ -2431,17 +2982,18 @@ ${body}</div></body></html>`;
     throw new Error("bad image");
   }
   readImage = async (id) => {
-    if (idb){
-      try { const v = await tx("images", "readonly", s => s.get(id)); if (v){ const b = storedToBlob(v); if (b.size) { await b.slice(0, 1).arrayBuffer(); return b; } } } catch(_){}
-    }
     if (memImg.has(id)) return memImg.get(id);
-    const u = urlMap.get(id);
-    if (u){ const r = await fetch(u); if (r.ok){ const b = await r.blob(); if (b.size) return b; } }
-    throw new Error("read");
+    if (memOnly) throw new Error("read");
+    const v = await tx("images", "readonly", s => s.get(id)); if (!v) throw new Error("missing");
+    const b = storedToBlob(v); if (!b.size) throw new Error("empty");
+    if (v instanceof Blob) await b.slice(0, 1).arrayBuffer();
+    return b;
   };
   function emit(){
-    const snap = { docs: [...mem.values()].map(d => { const {id, ...x} = d; return {id, exists:true, data:() => x}; }), metadata:{fromCache:false} };
-    listeners.forEach(f => f(snap));
+    records = [...mem.values()]; loaded = true;
+    lsSet("commission.count", String(records.length));
+    if (bulk) return;
+    render(); setTimeout(backupReminder, 0);
   }
 
   col = {
@@ -2451,74 +3003,92 @@ ${body}</div></body></html>`;
         id,
         async set(data){
           const rec = {...data, id};
-          if (idb) await tx("records", "readwrite", s => s.put(rec));
-          mem.set(id, rec); emit();
+          if (!memOnly) await tx("records", "readwrite", s => s.put(rec));
+          mem.set(id, rec); emit(); chan?.postMessage("changed");
         },
         async delete(){
-          if (idb) await tx("records", "readwrite", s => s.delete(id));
-          mem.delete(id); emit();
+          if (!memOnly) await tx("records", "readwrite", s => s.delete(id));
+          mem.delete(id); emit(); chan?.postMessage("changed");
         }
       };
-    },
-    onSnapshot(f){ listeners.push(f); emit(); return () => {}; }
+    }
   };
 
   assets = {
     async upload(blob, opts = {}){
-      const type = opts.type || blob.type || "image/jpeg";
-      const b = blob.type === type ? blob : new Blob([blob], {type});
-      const id = genId();
-      if (idb){
-        const buf = await b.arrayBuffer();
-        await tx("images", "readwrite", s => s.put({type, buf}, id));
-      } else memImg.set(id, b);
-      return {id, url: URL.createObjectURL(b)};
+      const type = opts.type || blob.type || "image/jpeg", id = opts.id || genId();
+      if (memOnly) memImg.set(id, blob.type === type ? blob : new Blob([blob], {type}));
+      else { const buf = await blob.arrayBuffer(); await tx("images", "readwrite", s => s.put({type, buf}, id)); }
+      imgKeys.add(id);
+      return {id};
     },
     async delete(id){
-      if (idb) await tx("images", "readwrite", s => s.delete(id)); memImg.delete(id);
-      const u = urlMap.get(id); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u);
-      urlMap.delete(id);
-      return {deleted:true};
-    },
-    async list(){ return {assets:[]}; }
+      if (!memOnly) await tx("images", "readwrite", s => s.delete(id)); memImg.delete(id);
+      forgetImage(id);
+    }
   };
 
+  // 備份提醒：只有真的有「還沒備份」的內容才提醒，也可以按「過幾天再說」
   function backupReminder(){
-    if (!records.length) return setNotice("");
-    let last = null; try { last = localStorage.getItem("commission.lastBackup"); } catch(_){}
-    const days = last ? (Date.now() - new Date(last).getTime()) / 864e5 : Infinity;
-    if (days >= 14){
-      setNotice(`${last ? `距離上次備份已經 ${Math.floor(days)} 天` : "你還沒有下載過備份"}。資料只存在這台裝置，建議現在備份一次。 <button class="btn sm primary" id="remindBackup" style="margin-left:6px">立即備份</button>`);
-      const b = $("#remindBackup"); if (b) b.onclick = () => $("#backupBtn").click();
-    } else setNotice("");
+    if (!loaded || form) return;
+    const draft = readDraft();
+    if (draft){
+      const name = [draft.fields[5], draft.fields[4]].map(x => (x || "").trim()).find(Boolean);
+      setNotice(`📝 上次有一筆委託${name ? `（${esc(name)}）` : ""}填到一半，還沒儲存。<span class="nb"><button class="btn sm primary" id="draftGo" type="button">繼續填寫</button><button class="btn sm" id="draftDrop" type="button">不用了</button></span>`);
+      $("#draftGo").onclick = () => { const rec = draft.id ? records.find(r => r.id === draft.id) : null; setNotice(""); openForm(rec, draft); };
+      $("#draftDrop").onclick = () => { clearDraft(); backupReminder(); };
+      return;
+    }
+    const n = unbacked(), t = lastBackupAt(), days = t ? (Date.now() - t) / 864e5 : Infinity;
+    if (memOnly || !n || Date.now() < Number(lsGet("commission.bkSnooze") || 0) || !(n >= 10 || days >= 14 && (t || n >= 3))) return setNotice("");
+    setNotice(`💾 有 <b>${n}</b> 筆委託還沒備份${t ? `（上次備份：${esc(lsGet("commission.lastBackup") || "")}）` : ""}。資料只存在這台裝置，建議現在備份一次。<span class="nb"><button class="btn sm primary" id="remindBackup" type="button">立即備份</button><button class="btn sm" id="remindLater" type="button">過幾天再說</button></span>`);
+    $("#remindBackup").onclick = () => { openSheet("backup"); document.querySelector('[data-exp="backup"]').click(); };
+    $("#remindLater").onclick = () => { lsSet("commission.bkSnooze", String(Date.now() + 5 * 864e5)); setNotice(""); };
+  }
+
+  async function reloadRecords(){
+    const recs = await tx("records", "readonly", s => s.getAll()), keys = await tx("images", "readonly", s => s.getAllKeys());
+    mem.clear(); (recs || []).forEach(r => mem.set(r.id, r));
+    imgKeys.clear(); (keys || []).forEach(k => imgKeys.add(String(k)));
+    return recs;
+  }
+  // 同時開了兩個分頁（或新舊網址都開著）：另一邊改了，這邊也跟著更新
+  let syncTimer = null;
+  const sigOf = () => [...mem.values()].map(r => r.id + ":" + (r.updatedAt || 0) + ":" + (r.gifs || []).length).sort().join("|");
+  async function syncFromDisk(){
+    if (!loaded || memOnly || dbError || bulk || form) return;
+    try { const before = sigOf(); await reloadRecords(); if (sigOf() !== before) emit(); } catch(_){}
+  }
+  if (chan) chan.onmessage = () => { clearTimeout(syncTimer); syncTimer = setTimeout(syncFromDisk, 150); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncFromDisk(); });
+
+  // 清掉沒有任何委託在用、放了三天以上的圖片（例如加到一半 App 被關掉留下的），不會白佔空間
+  async function sweepImages(){
+    if (memOnly || form || bulk || !records.length || Number(lsGet("commission.restoring") || 0) > Date.now() - 36e5) return;
+    try {
+      const recs = await tx("records", "readonly", s => s.getAll()); if (!recs.length) return;
+      const used = new Set(recs.flatMap(r => r.images || [])); (readDraft()?.images || []).forEach(x => used.add(x.id)); (readDraft()?.uploaded || []).forEach(x => used.add(x));
+      for (const id of [...imgKeys]){
+        const born = parseInt(id.slice(0, 8), 36);
+        if (used.has(id) || !(born > 1.7e12 && born < Date.now() - 3 * 864e5) || form) continue;
+        await assets.delete(id);
+      }
+    } catch(_){}
   }
 
   (async () => {
-    canWrite = true;
-    $("#addBtn").hidden = false;
-    try {
-      idb = await openIDB();
-      const recs = await tx("records", "readonly", s => s.getAll());
-      (recs || []).forEach(r => mem.set(r.id, r));
-      await new Promise((res, rej) => {
-        const t = idb.transaction("images", "readonly"), rq = t.objectStore("images").openCursor();
-        rq.onsuccess = () => { const c = rq.result; if (!c) return; try { urlMap.set(String(c.key), URL.createObjectURL(storedToBlob(c.value))); } catch(_){} c.continue(); };
-        t.oncomplete = res; t.onerror = () => rej(t.error);
-      });
-      try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(_){}
-    } catch(err){
-      idb = null;
-      $("#localNote").innerHTML = "⚠️ 這個瀏覽器不允許網頁保存資料，<b>關閉頁面後紀錄就會消失</b>。請在離開前下載備份，下次再從備份檔還原。";
+    let ok = false;
+    for (let k = 0; k < 3 && !ok; k++){ try { await reloadRecords(); ok = true; } catch(e){ idb = null; if (k < 2) await wait(300 * (k + 1)); } }
+    if (!ok){
+      if (Number(lsGet("commission.count") || 0) > 0){ dbError = true; loaded = true; render(); return; }   // 之前有資料：不要讓人以為全部不見了
+      memOnly = true;
+      $("#localNote").innerHTML = "⚠️ 這個瀏覽器不允許網頁保存資料（可能是無痕模式），<b>關閉頁面後紀錄就會消失</b>。請改用一般模式打開。";
     }
-    // 紀錄更新時也檢查備份提醒
-    listeners.push(() => setTimeout(backupReminder, 0));
-    col.onSnapshot(snap => {
-      records = snap.docs.map(x => ({id: x.id, ...x.data()}));
-      loaded = true; render();
-    });
-
+    canWrite = true; $("#addBtn").hidden = false;
+    emit();
+    try { navigator.storage?.persist?.().catch(() => {}); } catch(_){}
+    setTimeout(sweepImages, 6000);
   })();
-
 
   // ---------- 從舊網址搬家：空白時的還原按鈕 ----------
   document.addEventListener("click", (e) => {
@@ -2527,50 +3097,69 @@ ${body}</div></body></html>`;
     $("#bkRestoreBtn").click();
   });
 
-  // 離線使用
-  // ---------- Android 返回鍵：有視窗開著時，先關視窗而不是離開 App ----------
-  const OVERLAYS = [
-    ["#lb", "#lbClose"], ["#confirmOverlay", "#confirmNo"], ["#fxOverlay", "#fxCancel"],
-    ["#shareOverlay", "#shareClose"], ["#expOverlay", "#expClose"], ["#formOverlay", "#cancelBtn"]
-  ];
-  const isShown = (sel) => { const el = $(sel); return !!el && el.classList.contains("show"); };
-  let backDepth = 0, closingByBack = false;
-  function syncBackState(){
-    const open = OVERLAYS.filter(([sel]) => isShown(sel)).length;
-    while (backDepth < open){ history.pushState({commissionModal: ++backDepth}, ""); }
-    if (open < backDepth && !closingByBack){
-      // 用按鈕關掉的：把多出來的歷史紀錄退掉，按返回鍵才不會「空按一次」
-      const extra = backDepth - open; backDepth = open;
-      ignorePop += extra; history.go(-extra);
-    }
-  }
-  let ignorePop = 0;
-  window.addEventListener("popstate", () => {
-    if (ignorePop > 0){ ignorePop--; return; }
-    const top = OVERLAYS.find(([sel]) => isShown(sel));
-    if (!top){ backDepth = 0; return; }
-    backDepth = Math.max(0, backDepth - 1);
-    closingByBack = true;
-    $(top[1]).click();
-    closingByBack = false;
-    // 有些視窗忙碌中不能關（例如正在匯出），就把歷史紀錄補回去
-    if (isShown(top[0])){ history.pushState({commissionModal: ++backDepth}, ""); }
-  });
-  const ovObserver = new MutationObserver(() => syncBackState());
-  OVERLAYS.forEach(([sel]) => { const el = $(sel); if (el) ovObserver.observe(el, {attributes: true, attributeFilter: ["class"]}); });
+  // 往下捲、看不到上面的「新增委託」時，右下角出現 ＋ 按鈕
+  $("#fab").onclick = newRecord;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { $("#fab").classList.toggle("show", !es[0].isIntersecting && es[0].boundingClientRect.top < 0); }).observe($("#addBtn"));
 
-  // ---------- 安裝 App 按鈕（Android Chrome、電腦版 Chrome／Edge 會提供；iPhone 請用「加入主畫面」）----------
+  // ---------- 視窗：返回鍵、Esc 都是「關掉最上面那一個」 ----------
+  const OVERLAYS = [       // 由上到下
+    ["#lb", "#lbClose"], ["#leaveOverlay", "#leaveStay"], ["#confirmOverlay", "#confirmNo"], ["#installOverlay", "#insClose"], ["#fxOverlay", "#fxCancel"],
+    ["#shareOverlay", "#shareClose"], ["#expOverlay", "#expClose"], ["#formOverlay", "#cancelBtn"], ["#detailOverlay", "#dClose"], ["#statsOverlay", "#stClose"]
+  ];
+  const isShown = (sel) => $(sel).classList.contains("show");
+  const anyOpen = () => OVERLAYS.some(([sel]) => isShown(sel));
+  function closeTop(){ const top = OVERLAYS.find(([sel]) => isShown(sel)); if (!top) return false; $(top[1]).click(); return true; }
+  // 有視窗開著時放一筆瀏覽紀錄，手機按返回鍵就只會關視窗，不會離開 App
+  let sentinel = false, ignorePop = 0;
+  function syncBackState(){
+    const open = anyOpen();
+    document.documentElement.classList.toggle("locked", open);     // 視窗開著時，後面的清單不要跟著捲
+    if (open && !sentinel){ sentinel = true; history.pushState({commissionModal: 1}, ""); }
+    else if (!open && sentinel){ sentinel = false; ignorePop++; history.back(); }
+  }
+  window.addEventListener("popstate", () => {
+    sentinel = false;
+    if (ignorePop > 0){ ignorePop--; if (anyOpen()) syncBackState(); return; }
+    closeTop();
+    setTimeout(syncBackState, 0);
+  });
+  const ovObserver = new MutationObserver(syncBackState);
+  OVERLAYS.forEach(([sel]) => ovObserver.observe($(sel), {attributes: true, attributeFilter: ["class"]}));
+
+  // ---------- 安裝 App（Android、電腦版 Chrome／Edge 直接安裝；iPhone 顯示步驟）----------
+  const UA = navigator.userAgent || "";
+  const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  // LINE、IG、Threads、FB 點連結會用它們自己的小瀏覽器，資料很容易不見，也不能加到主畫面
+  const IN_APP = /\bLine\//i.test(UA) ? "LINE" : /Instagram/i.test(UA) ? "Instagram" : /Barcelona|Threads/i.test(UA) ? "Threads" : /FBAN|FBAV|FB_IAB/i.test(UA) ? "Facebook" : /Twitter/i.test(UA) ? "X" : "";
   let installEvt = null;
+  async function copyUrl(){
+    const url = location.origin + location.pathname; let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch(_){
+      const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand("copy"); } catch(_){} t.remove();
+    }
+    toast(ok ? `已複製網址，打開 ${IS_IOS ? "Safari" : "Chrome"} 貼上就可以了` : "複製失敗，請長按網址複製", 3500);
+  }
+  if (IN_APP && !STANDALONE){
+    $("#inApp").hidden = false;
+    $("#inApp").innerHTML = `⚠️ 你正在用 <b>${IN_APP} 裡面的瀏覽器</b>，在這裡記的資料很容易不見。請改用 <b>${IS_IOS ? "Safari" : "Chrome"}</b> 打開再開始使用。<span class="nb"><button class="btn sm primary" type="button">📋 複製網址</button></span>`;
+    $("#inApp button").onclick = copyUrl;
+  } else if (IS_IOS && !STANDALONE){ $("#installBtn").textContent = "📲 加到主畫面"; $("#installBtn").hidden = false; }
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(); installEvt = e;
     $("#installBtn").hidden = false;
   });
   $("#installBtn").onclick = async () => {
+    if (IS_IOS){ $("#insData").hidden = !records.length; $("#installOverlay").classList.add("show"); return; }
     if (!installEvt) return;
     installEvt.prompt();
     try { const r = await installEvt.userChoice; if (r && r.outcome === "accepted") toast("已安裝，可以從主畫面打開委託紀錄簿"); } catch(_){}
     installEvt = null; $("#installBtn").hidden = true;
   };
+  $("#insClose").onclick = () => $("#installOverlay").classList.remove("show");
+  $("#installOverlay").addEventListener("mousedown", e => { if (e.target.id === "installOverlay") $("#insClose").click(); });
+  $("#insBackup").onclick = () => { $("#insClose").click(); openSheet("backup"); };
   window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; installEvt = null; });
 
   // 離線使用＋自動更新：每次打開或切回 App 都檢查有沒有新版本
@@ -2587,12 +3176,12 @@ ${body}</div></body></html>`;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController || handled) return;   // 第一次安裝不用重新載入
       handled = true;
-      const busy = document.querySelector(".overlay.show") || exporting;
+      const busy = anyOpen() || exporting || restoring || form;
       if (!busy) { location.reload(); return; }
       const bar = document.createElement("div");
       bar.className = "update-bar";
-      bar.innerHTML = `<span>✨ 有新版本可以使用</span><button type="button">重新載入</button>`;
-      bar.querySelector("button").onclick = () => location.reload();
+      bar.innerHTML = `<span>✨ 有新版本，存好之後再更新</span><button type="button">更新</button>`;
+      bar.querySelector("button").onclick = () => { saveDraft(); location.reload(); };
       document.body.appendChild(bar);
     });
   }
